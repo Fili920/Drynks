@@ -14,4 +14,12 @@
 .externalNativeBuild
 .cxx
 local.properties
-
+.env
+data/uploads/
+**/target/
+*.jar
+*.war
+*.ear
+.idea/
+*.iml
+*.iws
