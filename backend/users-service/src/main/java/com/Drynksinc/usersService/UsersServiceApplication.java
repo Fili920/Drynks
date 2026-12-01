@@ -1,4 +1,4 @@
-package com.Drynksinc.users_service;
+package com.Drynksinc.usersService;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
