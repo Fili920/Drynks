@@ -11,7 +11,7 @@ Todos os *endpoints*, **exceto o Registo e Login**, exigem o envio do token JWT 
 ## 🔐 1. Autenticação e Registo
 
 ### 1.1. Registar novo utilizador
-* **URL:** `POST /register`
+* **URL:** `POST auth/register`
 * **Descrição:** Cria uma nova conta. (A `birthDate` é obrigatória para calcularmos se tem acesso a bebidas com álcool).
 * **Corpo do Pedido (JSON):**
   ```json
@@ -35,7 +35,7 @@ Todos os *endpoints*, **exceto o Registo e Login**, exigem o envio do token JWT 
 * **400 Bad Request:** `Dados inválidos (ex: password em branco ou bithDate inválido).`
 
 ### 1.2 Login
-* **URL:** `POST /login`
+* **URL:** `POST auth/login`
 * **Descrição:** Autentica o utilizador e devolve o token de sessão (JWT).
 * ⚠️ Nota Importante para o Grupo: O token JWT gerado conterá uma variável oculta no seu payload chamada isAdult (boolean), calculada a partir da birthDate. O Serviço de Bebidas lerá este campo para bloquear ou permitir conteúdo alcoólico.
 * **Corpo do Pedido (JSON):**

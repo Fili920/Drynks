@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: users-service
+  datasource:
+    url: jdbc:postgresql://db:5432/users_db
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+jwt:
+  public:
+    key: classpath:app.pub
+  private:
+    key: classpath:app.key
+
+
