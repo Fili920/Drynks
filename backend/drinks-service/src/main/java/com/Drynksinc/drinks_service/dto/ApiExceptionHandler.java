@@ -1,4 +1,3 @@
-public record ApiError(int status, String message) {}
 
 @RestControllerAdvice
 public class ApiExceptionHandler {

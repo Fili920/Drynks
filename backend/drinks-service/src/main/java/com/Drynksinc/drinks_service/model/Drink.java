@@ -1,3 +1,4 @@
+package com.Drynksinc.drinks_service.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -54,7 +55,9 @@ public class Drink {
     private Instant createdAt;
 
     @PrePersist
-    void onCreate() { createdAt = Instant.now(); }
+    void onCreate() {
+        createdAt = Instant.now();
+    }
 
     public Long getId() {
         return id;
@@ -184,3 +187,4 @@ public class Drink {
         this.createdAt = createdAt;
     }
 
+}

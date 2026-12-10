@@ -1,3 +1,10 @@
+package com.Drynksinc.drinks_service.dto;
+
+import com.Drynksinc.drinks_service.model.*;
+import java.time.Instant;
+
+
+
 public record DrinkDetail(Long id, String title, Category category, boolean alcoholic,
                           String imageUrl, Long authorId, String authorUsername,
                           double avgRating, int ratingCount, long viewCount, Instant createdAt,
