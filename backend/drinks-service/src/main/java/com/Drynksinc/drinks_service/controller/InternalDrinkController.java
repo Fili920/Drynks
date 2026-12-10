@@ -1,5 +1,4 @@
-public record RatingUpdate(@DecimalMin("0") @DecimalMax("5") double avgRating,
-                           @Min(0) int ratingCount) {}
+
 
 @RestController
 @RequestMapping("/internal/drinks")
@@ -12,7 +11,6 @@ public class InternalDrinkController {
         this.repo = repo;
         this.secret = secret.getBytes(StandardCharsets.UTF_8);
     }
-
     @PutMapping("/{id}/rating")
     public void updateRating(@PathVariable Long id,
                              @RequestHeader(value = "X-Internal-Key", required = false) String key,
