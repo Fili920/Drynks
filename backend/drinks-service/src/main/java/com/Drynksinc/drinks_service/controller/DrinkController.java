@@ -38,7 +38,11 @@ public class DrinkController {
                     HttpStatus.BAD_REQUEST, "Invalid sort: " + sort);
         };
 
-        Pageable pageable = PageRequest.of(page, Math.min(size, 50), order);
+        if (page < 0 || size < 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page >= 0 e size >= 1.");
+
+        Pageable pageable = PageRequest.of(page, Math.min(size, 50),
+                order.and(Sort.by(Sort.Direction.DESC, "id")));
 
         boolean includeAlcoholic = false;   // TODO: true when the JWT has isAdult
 
