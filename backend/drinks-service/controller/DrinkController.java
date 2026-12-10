@@ -1,0 +1,49 @@
+package com.Drynksinc.drinks_service.controller;
+
+import com.Drynksinc.drinks_service.dto.DrinkSummary;
+import com.Drynksinc.drinks_service.model.Category;
+import com.Drynksinc.drinks_service.repository.*;
+import org.springframework.data.domain.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.Instant;
+import java.util.List;
+
+@RestController
+@RequestMapping("/drinks")
+public class DrinkController {
+
+    private final DrinkRepository repo;
+
+    public DrinkController(DrinkRepository repo) { this.repo = repo; }
+
+    @GetMapping
+    public List<DrinkSummary> list(
+            @RequestParam(required = false) Category category,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) List<Long> authorIds,
+            @RequestParam(required = false) Instant since,
+            @RequestParam(defaultValue = "date") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        Sort order = switch (sort) {
+            case "rating" -> Sort.by(Sort.Direction.DESC, "avgRating");
+            case "views"  -> Sort.by(Sort.Direction.DESC, "viewCount");
+            case "date"   -> Sort.by(Sort.Direction.DESC, "createdAt");
+            default -> throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Invalid sort: " + sort);
+        };
+
+        Pageable pageable = PageRequest.of(page, Math.min(size, 50), order);
+
+        boolean includeAlcoholic = false;   // TODO: true when the JWT has isAdult
+
+        return repo.findAll(
+                        DrinkSpecs.filter(category, search, authorIds, since, includeAlcoholic),
+                        pageable)
+                .map(DrinkSummary::from)
+                .getContent();
+    }
+}
