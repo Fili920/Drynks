@@ -46,4 +46,22 @@ public class DrinkController {
                 .map(DrinkSummary::from)
                 .getContent();
     }
+
+    @GetMapping("/{id}")
+    public DrinkDetail detail(@PathVariable Long id) {
+        Drink d = repo.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe."));
+
+        // alcohol rule: same 404 as "doesn't exist"
+        if (d.isAlcoholic() && !canSeeAlcohol()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe.");
+        }
+
+        repo.incrementViews(id);                 // only count views the user is allowed to make
+        return DrinkDetail.from(repo.findById(id).orElseThrow());
+    }
+
+    private boolean canSeeAlcohol() {
+        return false;   // TODO: replace with the JWT check.
+    }
 }

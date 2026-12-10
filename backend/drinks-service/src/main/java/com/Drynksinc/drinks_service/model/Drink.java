@@ -1,4 +1,3 @@
-package com.Drynksinc.drinks_service.model;
 
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -185,4 +184,3 @@ public class Drink {
         this.createdAt = createdAt;
     }
 
-}
