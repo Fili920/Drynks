@@ -1,0 +1,29 @@
+package com.example.drynks.drinks.api;
+
+import java.util.Map;
+
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
+import retrofit2.http.GET;
+import retrofit2.http.Multipart;
+import retrofit2.http.POST;
+import retrofit2.http.Part;
+import retrofit2.http.PartMap;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+
+public interface DrinksApi {
+    @GET("drinks")
+    Call<List<DrinkSummary>> list(@Query("category") String category,
+                                  @Query("search") String search,
+                                  @Query("sort") String sort,
+                                  @Query("page") int page);
+
+    @GET("drinks/{id}")
+    Call<DrinkDetail> detail(@Path("id") long id);
+
+    @Multipart
+    @POST("drinks")
+    Call<DrinkDetail> create(@Part MultipartBody.Part photo,
+                             @PartMap Map<String, RequestBody> fields);
+}

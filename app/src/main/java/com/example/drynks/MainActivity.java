@@ -2,6 +2,7 @@ package com.example.drynks;
 
 import android.os.Bundle;
 
+import com.example.drynks.drinks.api.TokenStore;
 import com.google.android.material.snackbar.Snackbar;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -42,10 +43,16 @@ public class MainActivity extends AppCompatActivity {
                 .findFragmentById(R.id.nav_host_fragment_content_main);
 
         if (navHostFragment != null) {
-            NavController navController = navHostFragment.getNavController();
-
-            appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
-            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+            binding.fab.setOnClickListener(v -> {
+                if (new TokenStore(this).get() == null)
+                    Snackbar.make(v, "Inicia sessão para publicar.", Snackbar.LENGTH_SHORT)
+                            .setAnchorView(R.id.fab).show();
+                else
+                    navController.navigate(R.id.PublishFragment);
+            });
+            navController.addOnDestinationChangedListener((c, dest, a) -> {
+                if (dest.getId() == R.id.FeedFragment) binding.fab.show(); else binding.fab.hide();
+            });
         }
 
         binding.fab.setOnClickListener(
