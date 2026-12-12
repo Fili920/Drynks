@@ -4,6 +4,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Size;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +18,8 @@ import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageCapture;
 import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
+import androidx.camera.core.resolutionselector.ResolutionSelector;
+import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
@@ -31,6 +34,7 @@ import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
 import com.google.common.util.concurrent.ListenableFuture;
+import com.example.drynks.databinding.FragmentPublishBinding;
 
 import java.io.File;
 import java.util.Locale;
@@ -101,7 +105,12 @@ public class PublishFragment extends Fragment {
                 ProcessCameraProvider provider = future.get();
                 Preview preview = new Preview.Builder().build();
                 preview.setSurfaceProvider(b.preview.getSurfaceProvider());
-                imageCapture = new ImageCapture.Builder().setJpegQuality(80).build();
+                ResolutionSelector rs = new ResolutionSelector.Builder()
+                        .setResolutionStrategy(new ResolutionStrategy(new Size(1600, 1200),
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                        .build();
+                imageCapture = new ImageCapture.Builder()
+                        .setResolutionSelector(rs).setJpegQuality(80).build();
                 provider.unbindAll();
                 provider.bindToLifecycle(getViewLifecycleOwner(),
                         CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture);
@@ -123,6 +132,15 @@ public class PublishFragment extends Fragment {
                         b.preview.setVisibility(View.GONE);
                         b.imgThumb.setVisibility(View.VISIBLE);
                         Glide.with(PublishFragment.this).load(out).into(b.imgThumb);
+                        b.btnCapture.setOnClickListener(x -> {
+                            if (photoFile == null) takePhoto();
+                            else {                                   // retake
+                                photoFile = null;
+                                b.imgThumb.setVisibility(View.GONE);
+                                b.preview.setVisibility(View.VISIBLE);
+                                b.btnCapture.setText("Tirar foto");
+                            }
+                        });
                     }
                     @Override public void onError(@NonNull ImageCaptureException e) {
                         toast("Erro ao tirar a foto.");

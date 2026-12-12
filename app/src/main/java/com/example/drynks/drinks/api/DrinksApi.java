@@ -1,5 +1,8 @@
 package com.example.drynks.drinks.api;
 
+import com.example.drynks.drinks.model.DrinkDetail;
+import com.example.drynks.drinks.model.DrinkSummary;
+
 import java.util.Map;
 
 import okhttp3.MultipartBody;
@@ -11,6 +14,8 @@ import retrofit2.http.Part;
 import retrofit2.http.PartMap;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
+import retrofit2.Call;
+import java.util.List;
 
 public interface DrinksApi {
     @GET("drinks")

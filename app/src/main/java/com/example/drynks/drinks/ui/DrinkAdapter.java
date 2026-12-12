@@ -9,8 +9,16 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drynks.drinks.model.DrinkSummary;
+import com.example.drynks.drinks.viewmodel.Categories;
+import com.example.drynks.drinks.api.ApiClient;
 
 import java.util.Objects;
+import java.util.Locale;
+
+import ItemDrinkBinding;
+
+import com.bumptech.glide.Glide;
+
 
 public class DrinkAdapter extends ListAdapter<DrinkSummary, DrinkAdapter.VH> {
 

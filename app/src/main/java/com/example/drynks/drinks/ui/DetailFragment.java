@@ -18,6 +18,7 @@ import com.example.drynks.drinks.api.ApiClient;
 import com.example.drynks.drinks.model.DrinkDetail;
 import com.example.drynks.drinks.viewmodel.Categories;
 import com.example.drynks.drinks.viewmodel.DetailViewModel;
+import com.example.drynks.databinding.FragmentDetailBinding;
 
 import java.util.Locale;
 

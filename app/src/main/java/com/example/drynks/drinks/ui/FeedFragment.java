@@ -7,7 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.SearchView;
+import androidx.appcompat.widget.SearchView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -18,12 +18,14 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.drynks.R;
 import com.example.drynks.drinks.model.DrinkSummary;
 import com.example.drynks.drinks.viewmodel.FeedViewModel;
+import FragmentFeedBinding;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.logging.Handler;
+import android.os.Handler;
 
 public class FeedFragment extends Fragment {
     private static final String[] SORT_LABELS = {"Mais recentes", "Melhor avaliadas", "Mais vistas"};
