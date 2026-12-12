@@ -41,8 +41,5 @@ public class InternalDrinkController {
 
         if (repo.updateRating(id, body.avgRating(), body.ratingCount()) == 0)
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe.");
-        d.setAvgRating(body.avgRating());
-        d.setRatingCount(body.ratingCount());
-        repo.save(d);
     }
 }

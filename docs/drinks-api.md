@@ -19,11 +19,10 @@ O serviço **valida o JWT localmente** (assinatura HS256 com o segredo partilhad
 
 | Claim | Tipo | Uso |
 |---|---|---|
-| `sub` | string (id do utilizador) | `authorId` das bebidas publicadas |
-| `username` | string | `authorUsername` das bebidas publicadas |
+| `sub` | string | `authorUsername` das bebidas publicadas |
+| `userId` | string | `authorId` das bebidas publicadas |
 | `isAdult` | boolean | permite ou bloqueia conteúdo com álcool |
 
->TODO  Confirmar Que este são os nomes dos claims 
 
 **Quem pode fazer o quê:**
 
