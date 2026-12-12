@@ -4,13 +4,20 @@ import com.Drynksinc.drinks_service.dto.DrinkSummary;
 import com.Drynksinc.drinks_service.dto.DrinkDetail;
 import com.Drynksinc.drinks_service.model.Category;
 import com.Drynksinc.drinks_service.model.Drink;
+import com.Drynksinc.drinks_service.storage.ImageStorage;
+import com.Drynksinc.drinks_service.security.AuthUser;
+import com.Drynksinc.drinks_service.security.JwtService;
 import com.Drynksinc.drinks_service.repository.*;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 import java.time.Instant;
 import java.util.List;
+import jakarta.validation.constraints.*;
+
 
 @RestController
 @RequestMapping("/drinks")
