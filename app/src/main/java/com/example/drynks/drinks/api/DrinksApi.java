@@ -31,4 +31,15 @@ public interface DrinksApi {
     @POST("drinks")
     Call<DrinkDetail> create(@Part MultipartBody.Part photo,
                              @PartMap Map<String, RequestBody> fields);
+
+    @GET("drinks")
+    Call<List<DrinkSummary>> newFromAuthors(@Query("authorIds") String authorIds,
+                                            @Query("since") String since,
+                                            @Query("sort") String sort,
+                                            @Query("size") int size);
+
+    @GET("drinks")
+    Call<List<DrinkSummary>> byAuthor(@Query("authorIds") long authorId,
+                                      @Query("sort") String sort,
+                                      @Query("page") int page);
 }

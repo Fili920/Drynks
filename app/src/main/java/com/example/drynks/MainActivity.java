@@ -1,11 +1,17 @@
 package com.example.drynks;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 
 import com.example.drynks.drinks.api.TokenStore;
 import com.google.android.material.snackbar.Snackbar;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -21,7 +27,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 public class MainActivity extends AppCompatActivity {
-
+    private final ActivityResultLauncher<String> notifPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {});
     private AppBarConfiguration appBarConfiguration;
 
     @Override
@@ -56,6 +63,9 @@ public class MainActivity extends AppCompatActivity {
         navController.addOnDestinationChangedListener((c, dest, a) -> {
             if (dest.getId() == R.id.FeedFragment) binding.fab.show(); else binding.fab.hide();
         });
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     @Override

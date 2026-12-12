@@ -19,4 +19,12 @@
     <fragment android:id="@+id/PublishFragment"
         android:name="com.example.drynks.drinks.ui.PublishFragment"
         android:label="Publicar" tools:layout="@layout/fragment_publish" />
+
+    <action android:id="@+id/action_global_Detail" app:destination="@id/DetailFragment" />
+
+    <fragment android:id="@+id/UserDrinksFragment"
+        android:name="com.example.drynks.drinks.ui.UserDrinksFragment"
+        android:label="Bebidas" tools:layout="@layout/fragment_user_drinks">
+        <argument android:name="userId" app:argType="long" />
+    </fragment>
 </navigation>

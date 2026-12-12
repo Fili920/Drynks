@@ -11,16 +11,18 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ApiClient {
-    public static final String HOST = "http://10.0.2.2:8082";
+    public static final String HOST = "http://10.0.2.2:8082";        // drinks-service
+    public static final String USERS_HOST = "http://10.0.2.2:8081";  // users-service
+    private static OkHttpClient http;
     private static DrinksApi drinks;
+    private static UsersApi users;
 
-    public static synchronized DrinksApi drinks(Context ctx) {
-        if (drinks == null) {
+    private static OkHttpClient http(Context ctx) {
+        if (http == null) {
             TokenStore tokens = new TokenStore(ctx);
             HttpLoggingInterceptor log = new HttpLoggingInterceptor();
             log.setLevel(HttpLoggingInterceptor.Level.BASIC);
-
-            OkHttpClient client = new OkHttpClient.Builder()
+            http = new OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
                     .readTimeout(20, TimeUnit.SECONDS)
                     .addInterceptor(chain -> {
@@ -32,13 +34,22 @@ public class ApiClient {
                     })
                     .addInterceptor(log)
                     .build();
-
-            drinks = new Retrofit.Builder()
-                    .baseUrl(HOST + "/")
-                    .client(client)
-                    .addConverterFactory(GsonConverterFactory.create())
-                    .build().create(DrinksApi.class);
         }
+        return http;
+    }
+
+    private static Retrofit retrofit(Context ctx, String host) {
+        return new Retrofit.Builder().baseUrl(host + "/").client(http(ctx))
+                .addConverterFactory(GsonConverterFactory.create()).build();
+    }
+
+    public static synchronized DrinksApi drinks(Context ctx) {
+        if (drinks == null) drinks = retrofit(ctx, HOST).create(DrinksApi.class);
         return drinks;
+    }
+
+    public static synchronized UsersApi users(Context ctx) {
+        if (users == null) users = retrofit(ctx, USERS_HOST).create(UsersApi.class);
+        return users;
     }
 }
