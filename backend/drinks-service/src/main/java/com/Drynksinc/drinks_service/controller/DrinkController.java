@@ -31,6 +31,7 @@ public class DrinkController {
 
     @GetMapping
     public List<DrinkSummary> list(
+
             @RequestParam(required = false) Category category,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) List<Long> authorIds,
@@ -39,6 +40,7 @@ public class DrinkController {
             @RequestParam(defaultValue = "date") String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
+        if (authorIds != null && authorIds.isEmpty()) return List.of();
 
         Sort order = switch (sort) {
             case "rating" -> Sort.by(Sort.Direction.DESC, "avgRating");
@@ -64,7 +66,8 @@ public class DrinkController {
     }
 
     @GetMapping("/{id}")
-    public DrinkDetail detail(@PathVariable Long id) {
+    public DrinkDetail detail(@PathVariable Long id,
+                              @RequestHeader(value = "Authorization", required = false) String auth) {
         Drink d = repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe."));
 

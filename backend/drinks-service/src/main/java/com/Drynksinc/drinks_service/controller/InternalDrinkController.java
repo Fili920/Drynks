@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 
 import com.Drynksinc.drinks_service.model.Drink;
 import com.Drynksinc.drinks_service.repository.DrinkRepository;
+import com.Drynksinc.drinks_service.dto.RatingUpdate;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
