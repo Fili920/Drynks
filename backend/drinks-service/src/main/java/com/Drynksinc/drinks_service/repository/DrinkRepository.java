@@ -14,4 +14,9 @@ public interface DrinkRepository extends JpaRepository<Drink, Long>, JpaSpecific
     @Modifying
     @Query("update Drink d set d.avgRating = :avg, d.ratingCount = :count where d.id = :id")
     int updateRating(@Param("id") Long id, @Param("avg") double avg, @Param("count") int count);
+
+    @Transactional
+    @Modifying(clearAutomatically = true)
+    @Query("update Drink d set d.viewCount = d.viewCount + 1 where d.id = :id")
+    int incrementViews(@Param("id") Long id);
 }

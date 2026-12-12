@@ -19,11 +19,11 @@ O serviço **valida o JWT localmente** (assinatura HS256 com o segredo partilhad
 
 | Claim | Tipo | Uso |
 |---|---|---|
-| `sub` | string (id do utilizador) | `authorId` das bebidas publicadas |
-| `username` | string | `authorUsername` das bebidas publicadas |
+| `sub` | string | `authorUsername` das bebidas publicadas |
+| `userId` | number | `authorId` das bebidas publicadas |
 | `isAdult` | boolean | permite ou bloqueia conteúdo com álcool |
 
->TODO  Confirmar Que este são os nomes dos claims 
+O token tem de ser assinado com **HS256**, usando o segredo `JWT_SECRET_KEY` como bytes UTF-8 (não Base64).
 
 **Quem pode fazer o quê:**
 
@@ -33,7 +33,7 @@ O serviço **valida o JWT localmente** (assinatura HS256 com o segredo partilhad
 | `GET /drinks/{id}` | SIM | SIM | Bebida alcoólica + não adulto → `404` |
 | `POST /drinks` | NÃO  `401` | SIM | Não adulto + `alcoholic=true` → `403` |
 | `GET /images/{file}` | SIM | SIM | Público |
-| `PUT /internal/drinks/{id}/rating` | NÃO | NÃO | Apenas serviço de Interações|
+| `PUT /internal/drinks/{id}/rating` | NÃO | NÃO | Apenas serviço de Interações, com o cabeçalho `X-Internal-Key`|
 
 **Token inválido ou expirado:** nos `GET` públicos é tratado como visitante; em `POST /drinks` devolve `401`.
 
@@ -44,8 +44,6 @@ O serviço **valida o JWT localmente** (assinatura HS256 com o segredo partilhad
 ### Categorias (`category`)
 `COCKTAIL`, `COFFEE`, `TEA`, `SMOOTHIE`, `SOFT_DRINK`, `OTHER`
 
->TODO adicionar mais categorias ? 
-
 > `alcoholic` é independente da categoria (um cocktail pode ser sem álcool).
 
 ### DrinkSummary (usado nas listas)
@@ -55,7 +53,7 @@ O serviço **valida o JWT localmente** (assinatura HS256 com o segredo partilhad
   "title": "Mojito de Morango",
   "category": "COCKTAIL",
   "alcoholic": true,
-  "imageUrl": "/images/drink_12.jpg",
+  "imageUrl": "/images/drink_3f9c1b2e-7a41-4c8e-9d52-0b6e1a7c4f10.jpg",
   "authorId": 1,
   "authorUsername": "joao_silva",
   "avgRating": 4.5,
@@ -103,13 +101,14 @@ Inclui tudo o que está no DrinkSummary, mais:
 | `since` | `2026-12-03T10:00:00Z` | Só bebidas criadas **depois** desta data (usado nas notificações) |
 | `sort` | `date` \| `rating` \| `views` | Por omissão `date` (mais recentes primeiro) |
 | `page` | `0` | Número da página (começa em 0) |
-| `size` | `20` | Itens por página (máx. 50) |
+| `size` | `20` | Itens por página (valores acima de 50 são reduzidos a 50) |
 
 * **Exemplos:**
     * Feed de visitante, por popularidade: `GET /drinks?sort=rating`
     * Bebidas de um utilizador: `GET /drinks?authorIds=5`
     * Notificações de quem sigo: `GET /drinks?authorIds=2,7,9&since=2026-12-03T10:00:00Z`
 * **Regra de álcool:** se o pedido não tiver token válido ou `isAdult=false`, as bebidas com `alcoholic=true` são excluídas.
+* **`authorIds` vazio:** `GET /drinks?authorIds=` devolve lista vazia (não todas as bebidas). Assim, quem não segue ninguém não recebe resultados nem notificações.
 
 #### Respostas
 * **200 OK:** lista de `DrinkSummary` (lista vazia se não houver resultados)
@@ -120,7 +119,7 @@ Inclui tudo o que está no DrinkSummary, mais:
     "title": "Mojito de Morango",
     "category": "COCKTAIL",
     "alcoholic": true,
-    "imageUrl": "/images/drink_12.jpg",
+    "imageUrl": "/images/drink_3f9c1b2e-7a41-4c8e-9d52-0b6e1a7c4f10.jpg",
     "authorId": 1,
     "authorUsername": "joao_silva",
     "avgRating": 4.5,
@@ -130,11 +129,12 @@ Inclui tudo o que está no DrinkSummary, mais:
   }
 ]
 ```
-* **400 Bad Request:** parâmetro inválido (ex.: `sort=banana`, `category` desconhecida).
+**400 Bad Request:** parâmetro inválido (ex.: `sort=banana`, `category` desconhecida, `since` mal formatado, `page < 0` ou `size < 1`).
 
 ### 1.2. Ver detalhe de uma bebida
 * **URL:** `GET /drinks/{id}`
-* **Descrição:** Devolve a bebida completa e **incrementa `viewCount` em 1**.
+* **Autenticação:** opcional. O cabeçalho `Authorization: Bearer <token>` serve para decidir se o utilizador pode ver bebidas alcoólicas.
+* **Descrição:** Devolve a bebida completa e **incrementa `viewCount` em 1**. A visualização só é contada se o utilizador tiver permissão para ver a bebida.
 
 #### Respostas
 * **200 OK:** `DrinkDetail`
@@ -149,18 +149,18 @@ Inclui tudo o que está no DrinkSummary, mais:
 |---|---|---|---|
 | `photo` | ficheiro `.jpg`/`.png` (máx. 5 MB) | SIM | Foto da bebida (câmara ou galeria) |
 | `title` | texto (máx. 100) | SIM | Nome da bebida |
-| `category` | texto | SIM | Uma das categorias acima |
+| `category` | texto | SIM | Uma das categorias acima (maiúsculas) |
 | `ingredients` | texto | SIM | Lista de ingredientes |
 | `steps` | texto | SIM | Passos de preparação |
 | `alcoholic` | boolean | NÃO (por omissão `false`) | Se contém álcool |
-| `description` | texto | NÃO | Descrição curta |
-| `latitude` / `longitude` | número | NÃO | Local onde a bebida foi feita/bebida (GPS) |
+| `description` | texto (máx. 500) | NÃO | Descrição curta |
+| `latitude` / `longitude` | número | NÃO | Local (GPS). **Enviar os dois ou nenhum**; latitude entre -90 e 90, longitude entre -180 e 180 |
 
 * **Efeitos:** `authorId` e `authorUsername` são retirados do token (não se enviam no pedido). `viewCount`, `avgRating` e `ratingCount` começam a 0.
 
 #### Respostas
 * **201 Created:** `DrinkDetail` da bebida criada
-* **400 Bad Request:** campos obrigatórios em falta, categoria inválida, ou ficheiro inválido/não suportado.
+* **400 Bad Request:** campos obrigatórios em falta, categoria inválida, foto em falta ou ficheiro inválido/não suportado (o tipo é verificado pelo conteúdo, não pelo nome), ou coordenadas inválidas.
 * **401 Unauthorized:** token em falta ou inválido.
 * **403 Forbidden:** utilizador não adulto a publicar com `alcoholic=true`.
 * **413 Payload Too Large:** foto acima de 5 MB.
@@ -184,7 +184,9 @@ Inclui tudo o que está no DrinkSummary, mais:
 ### 3.1. Atualizar a classificação de uma bebida
 * **URL:** `PUT /internal/drinks/{id}/rating`
 * **Descrição:** Chamado pelo serviço de Interações sempre que uma avaliação é guardada. O serviço de Bebidas apenas **guarda** os valores já calculados.
-* **Proteção :** TODO
+* **Proteção:** cabeçalho obrigatório `X-Internal-Key: <valor da variável INTERNAL_API_KEY>`. Sem ele, ou com valor errado, devolve `403`.
+* **URL dentro do docker-compose:** `http://drinks-service:8080/internal/drinks/{id}/rating` (nome do serviço e porta **interna** 8080; a porta 8082 é só para o host/emulador).
+* **Configuração:** o serviço de Interações precisa da mesma variável `INTERNAL_API_KEY` no `docker-compose.yml`.
 * **Corpo do Pedido (JSON):**
   ```json
   {
@@ -212,3 +214,4 @@ Inclui tudo o que está no DrinkSummary, mais:
 * **Ordenação e filtros** são feitos na base de dados (não em memória).
 * **Desnormalização:** `authorUsername` é guardado na bebida para não ser preciso chamar o serviço de Utilizadores em cada pedido.
 * **Consumidores deste serviço:** app Android (feed, detalhe, publicar, pesquisa, notificações por *polling* com `since`), serviço de Interações (endpoint interno).
+* **Variáveis de ambiente:** `DB_USER`, `DB_PASSWORD`, `JWT_SECRET_KEY`, `INTERNAL_API_KEY` (obrigatórias); `UPLOADS_DIR` (opcional, por omissão `/data/uploads`).
