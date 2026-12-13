@@ -186,7 +186,7 @@ Inclui tudo o que está no DrinkSummary, mais:
 * **Descrição:** Chamado pelo serviço de Interações sempre que uma avaliação é guardada. O serviço de Bebidas apenas **guarda** os valores já calculados.
 * **Proteção:** cabeçalho obrigatório `X-Internal-Key: <valor da variável INTERNAL_API_KEY>`. Sem ele, ou com valor errado, devolve `403`.
 * **URL dentro do docker-compose:** `http://drinks-service:8080/internal/drinks/{id}/rating` (nome do serviço e porta **interna** 8080; a porta 8082 é só para o host/emulador).
-* **Configuração:** o serviço de Interações precisa da mesma variável `INTERNAL_API_KEY` no `docker-compose.yml`.
+* **Configuração:** o serviço de Interações precisa da mesma variável `INTERNAL_API_KEY` no `../docker-compose.yml`.
 * **Corpo do Pedido (JSON):**
   ```json
   {
