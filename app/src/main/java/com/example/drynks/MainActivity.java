@@ -1,10 +1,17 @@
 package com.example.drynks;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 
+import com.example.drynks.drinks.api.TokenStore;
 import com.google.android.material.snackbar.Snackbar;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -20,7 +27,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 
 public class MainActivity extends AppCompatActivity {
-
+    private final ActivityResultLauncher<String> notifPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {});
     private AppBarConfiguration appBarConfiguration;
 
     @Override
@@ -38,21 +46,26 @@ public class MainActivity extends AppCompatActivity {
         });
         setSupportActionBar(binding.toolbar);
 
-        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
+        NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.nav_host_fragment_content_main);
+        NavController navController = navHost.getNavController();
 
-        if (navHostFragment != null) {
-            NavController navController = navHostFragment.getNavController();
+        appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
+        NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
 
-            appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
-            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
-        }
-
-        binding.fab.setOnClickListener(
-                view -> Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                        .setAnchorView(R.id.fab)
-                        .setAction("Action", null).show()
-        );
+        binding.fab.setOnClickListener(v -> {
+            if (new TokenStore(this).get() == null)
+                Snackbar.make(v, "Inicia sessão para publicar.", Snackbar.LENGTH_SHORT)
+                        .setAnchorView(R.id.fab).show();
+            else
+                navController.navigate(R.id.PublishFragment);
+        });
+        navController.addOnDestinationChangedListener((c, dest, a) -> {
+            if (dest.getId() == R.id.FeedFragment) binding.fab.show(); else binding.fab.hide();
+        });
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     @Override

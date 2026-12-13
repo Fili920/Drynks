@@ -7,3 +7,64 @@ services:
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
+
+  drinks-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: drinks_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - drinks-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d drinks_db" ]
+      interval: 5s
+      retries: 10
+
+  drinks-service:
+    build: ./backend/drinks-service
+    ports:
+      - "8082:8080"
+    environment:
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
+    volumes:
+      - drinks-uploads:/data/uploads
+    depends_on:
+      drinks-db:
+        condition: service_healthy
+        
+  interactions-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: interactions_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - interactions-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d interactions_db"]
+      interval: 5s
+      retries: 10
+
+  interactions-service:
+    build: ./backend/interactions-service
+    ports:
+      - "8083:8080"
+    environment:
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - INTERNAL_API_KEY=${INTERNAL_API_KEY}
+    depends_on:
+      interactions-db:
+        condition: service_healthy
+      drinks-service:
+        condition: service_started
+
+volumes:
+  drinks-db-data:
+  drinks-uploads:
+  interactions-db-data:
