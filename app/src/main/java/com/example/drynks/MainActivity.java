@@ -2,8 +2,6 @@ package com.example.drynks;
 
 import android.os.Bundle;
 
-import com.google.android.material.snackbar.Snackbar;
-
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -18,6 +16,12 @@ import com.example.drynks.databinding.ActivityMainBinding;
 
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AlertDialog;
+
+import com.example.drynks.network.AuthStore;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -46,13 +50,23 @@ public class MainActivity extends AppCompatActivity {
 
             appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
             NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+            NavigationUI.setupWithNavController(binding.bottomNavigation, navController);
         }
+    }
 
-        binding.fab.setOnClickListener(
-                view -> Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                        .setAnchorView(R.id.fab)
-                        .setAction("Action", null).show()
-        );
+    private void showTokenDialog() {
+        EditText input = new EditText(this);
+        input.setHint("JWT sem o prefixo Bearer");
+        input.setText(new AuthStore(this).getToken());
+        new AlertDialog.Builder(this)
+                .setTitle("Sessão")
+                .setView(input)
+                .setPositiveButton("Guardar", (dialog, which) ->
+                        new AuthStore(this).setToken(input.getText().toString()))
+                .setNeutralButton("Limpar", (dialog, which) ->
+                        new AuthStore(this).setToken(""))
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     @Override
@@ -70,7 +84,8 @@ public class MainActivity extends AppCompatActivity {
         int id = item.getItemId();
 
         //noinspection SimplifiableIfStatement
-        if (id == R.id.action_settings) {
+        if (id == R.id.action_token) {
+            showTokenDialog();
             return true;
         }
 
