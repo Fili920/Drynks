@@ -1,9 +1,11 @@
 package com.Drynksinc.usersService.service;
 
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
+import com.Drynksinc.usersService.dto.UserProfileResponse;
 import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
 import com.Drynksinc.usersService.model.User;
+import com.Drynksinc.usersService.repository.FollowRepository;
 import com.Drynksinc.usersService.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,6 +28,7 @@ import java.util.UUID;
 public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FollowRepository followRepository;
 
     public User registerUser(User user) throws UserAlreadyExistsException {
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
@@ -57,6 +60,31 @@ public class UserService implements UserDetailsService {
 
     }
 
+    public Boolean existsByID(long id){
+        return userRepository.existsById(id);
+    }
+
+    public UserProfileResponse getUserProfile(Long targetUserId, Long currentUserId) {
+        User user = userRepository.findById(targetUserId)
+                .orElseThrow(() -> new UsernameNotFoundException("Utilizador não encontrado"));
+
+        long followersCount = followRepository.countByFollowingId(targetUserId);
+        long followingCount = followRepository.countByFollowerId(targetUserId);
+
+        boolean isFollowing = currentUserId != null
+                && !currentUserId.equals(targetUserId)
+                && followRepository.existsByFollowerIdAndFollowingId(currentUserId, targetUserId);
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getDescription(),
+                user.getProfilePictureUrl(),
+                followersCount,
+                followingCount,
+                isFollowing
+        );
+    }
 
     public User updateProfile(Long userId, UpdateProfileRequest request) {
         User user = findByID(userId);

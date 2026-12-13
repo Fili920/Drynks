@@ -7,6 +7,9 @@ public record UserProfileResponse(
         String username,
         LocalDate birthDate,
         String description,
-        String profilePictureUrl
+        String profilePictureUrl,
+        long followersCount,
+        long followingCount,
+        boolean isFollowing
 ) {
 }

@@ -4,6 +4,7 @@ import com.Drynksinc.usersService.dto.ErrorResponse;
 import com.Drynksinc.usersService.exception.ConflictException;
 import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
+import com.Drynksinc.usersService.exception.UserNotFoundException;
 import org.apache.commons.lang3.concurrent.ConcurrentException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.Map;
 
 @RestControllerAdvice //Essa classe vai ser um fiscalizador das classes controller
 public class ExceptionControllerHandler {
@@ -64,6 +67,12 @@ public class ExceptionControllerHandler {
         logger.error(message, ex);
         ErrorResponse errorResponse = new ErrorResponse("400 Bad Request", message);
         return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleUserNotFoundException(UserNotFoundException ex) {
+        ErrorResponse errorResponse = new ErrorResponse("404 Not Found", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
 
