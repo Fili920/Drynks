@@ -10,4 +10,4 @@ spring:
       ddl-auto: update
 
 jwt:
-  secret: a-tua-chave-secreta-com-pelo-menos-32-caracteres
+  secret: ${JWT_SECRET_KEY}
