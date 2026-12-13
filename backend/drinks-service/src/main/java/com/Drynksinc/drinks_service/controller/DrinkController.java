@@ -66,9 +66,9 @@ public class DrinkController {
     }
 
     @GetMapping("/{id}")
-    @RequestParam(defaultValue = "true") boolean countView
     public DrinkDetail detail(@PathVariable Long id,
-                              @RequestHeader(value = "Authorization", required = false) String auth) {
+                              @RequestHeader(value = "Authorization", required = false) String auth,
+                              @RequestParam(defaultValue = "true") boolean countView) {
         Drink d = repo.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe."));
 

@@ -14,15 +14,16 @@ public class DrinkSpecs {
         return (root, query, cb) -> {
             List<Predicate> conditions = new ArrayList<>();
 
-            String s = search.toLowerCase()
-                    .replace("\\","\\\\").replace("%","\\%").replace("_","\\_");
-            conditions.add(cb.like(cb.lower(root.get("title")), "%" + s + "%", '\\'));
-
             if (category != null)
                 conditions.add(cb.equal(root.get("category"), category));
-            if (search != null && !search.isBlank())
+            if (search != null && !search.isBlank()) {
+                String escapedSearch = search.trim().toLowerCase(Locale.ROOT)
+                        .replace("\\", "\\\\")
+                        .replace("%", "\\%")
+                        .replace("_", "\\_");
                 conditions.add(cb.like(cb.lower(root.get("title")),
-                        "%" + search.toLowerCase() + "%"));
+                        "%" + escapedSearch + "%", '\\'));
+            }
             if (authorIds != null && !authorIds.isEmpty())
                 conditions.add(root.get("authorId").in(authorIds));
             if (since != null)
