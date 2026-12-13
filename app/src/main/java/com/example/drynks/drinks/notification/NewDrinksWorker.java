@@ -16,6 +16,7 @@ import androidx.work.WorkerParameters;
 import com.example.drynks.drinks.api.ApiClient;
 import com.example.drynks.drinks.api.TokenStore;
 import com.example.drynks.drinks.model.DrinkSummary;
+import com.example.drynks.drinks.model.UserSummary;
 
 import java.io.IOException;
 import java.time.Instant;

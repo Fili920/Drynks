@@ -25,14 +25,16 @@ public class DetailViewModel extends AndroidViewModel {
     /** No-op if already loaded: GET /drinks/{id} increments viewCount, so rotating must not refetch. */
     public void load(long id) {
         if (detail.getValue() != null || Boolean.TRUE.equals(loading.getValue())) return;
-        fetch(id);
+        fetch(id,true);
     }
-    public void retry(long id) { fetch(id); }
+    public void retry(long id) { fetch(id,true); }
 
-    private void fetch(long id) {
+    public void refresh(long id) { fetch(id, false); }
+
+    private void fetch(long id,boolean countView) {
         loading.setValue(true);
         error.setValue(null);
-        api.detail(id,true).enqueue(new Callback<DrinkDetail>() {
+        api.detail(id,countView).enqueue(new Callback<DrinkDetail>() {
             @Override public void onResponse(Call<DrinkDetail> c, Response<DrinkDetail> r) {
                 loading.setValue(false);
                 if (r.isSuccessful() && r.body() != null) detail.setValue(r.body());
