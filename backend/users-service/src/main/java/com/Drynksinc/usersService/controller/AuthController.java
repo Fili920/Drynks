@@ -1,12 +1,19 @@
 package com.Drynksinc.usersService.controller;
 
+import com.Drynksinc.usersService.dto.AuthResponse;
+import com.Drynksinc.usersService.dto.LoginRequest;
+import com.Drynksinc.usersService.dto.RegisterRequest;
 import com.Drynksinc.usersService.exception.UserException;
 import com.Drynksinc.usersService.model.User;
+import com.Drynksinc.usersService.repository.UserRepository;
 import com.Drynksinc.usersService.service.AuthenticationService;
 import com.Drynksinc.usersService.service.UserService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,17 +28,38 @@ import java.net.URISyntaxException;
 public class AuthController {
     private final AuthenticationService authenticationService;
     private final UserService userService;
+    private final UserRepository userRepository;
 
+    //Usei o RegisterRequest e o AuthRequest para evitar expor a senha
     @PostMapping("/register")
-    public ResponseEntity<User> registerUser(@RequestBody User user ) throws UserException, URISyntaxException {
-        User userCreated = userService.registerUser(user);
-        return ResponseEntity.created(new URI(String.format("/users/%d", userCreated.getId()))).body(userCreated);
+    public ResponseEntity<AuthResponse> registerUser(
+            @Valid @RequestBody RegisterRequest request ) throws UserException, URISyntaxException {
+        User newUser = new User();
+        newUser.setUsername(request.username());
+        newUser.setPassword(request.password());
+        newUser.setBirthDate(request.birthDate());
+        newUser.setDescription(request.description());
+
+        User userCreated = userService.registerUser(newUser);
+        AuthResponse response = new AuthResponse(null, userCreated.getId(), userCreated.getUsername());
+        return ResponseEntity
+                .created(new URI(String.format("/users/%d", userCreated.getId()))).body(response);
     }
 
+    //Uso o AuthResponse pelo mesmo motivo que em registerUser
     @PostMapping("/login")
-    public ResponseEntity<String> loginUser(@RequestBody User user) throws UserException, URISyntaxException {
-        String token = authenticationService.authenticate(user);
-        return ResponseEntity.ok(token);
+    public ResponseEntity<AuthResponse> loginUser(@RequestBody LoginRequest request) throws UserException, URISyntaxException {
+
+        User loginUser = new User();
+        loginUser.setUsername(request.username());
+        loginUser.setPassword(request.password());
+
+        String token = authenticationService.authenticate(loginUser);
+        //Coloco o UserException?
+        User fullUser = userRepository.findByUsername(request.username())
+                .orElseThrow();
+
+        return ResponseEntity.ok(new AuthResponse(token, fullUser.getId(), fullUser.getUsername()));
     }
 
 

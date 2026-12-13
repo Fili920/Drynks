@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -15,11 +16,15 @@ import java.util.Optional;
 @AllArgsConstructor
 public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public User registerUser(User user) throws UserException {
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
             throw new UserException(String.format("Usuário '%s' já existe.", user.getUsername()));
         }
+        //Encripta a senha antes de guardar, garantindo a segurança já que nem o sistema sabe a senha real
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
         return userRepository.save(user);
     }
 
@@ -36,5 +41,11 @@ public class UserService implements UserDetailsService {
                 .build();
     }
 
+
+    public User findByID(Long id) {
+        return userRepository.findById(id).orElseThrow(
+                () -> new UsernameNotFoundException(String.format("Usuário com id '%s' não encontrado.", id)));
+
+    }
 
 }
