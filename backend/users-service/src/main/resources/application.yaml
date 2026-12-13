@@ -8,12 +8,6 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-  servlet:
-    multipart:
-      max-file-size: 5MB
-      max-request-size: 5MB
-
-
 
 jwt:
   secret: a-tua-chave-secreta-com-pelo-menos-32-caracteres

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="16dp">
+
+        <androidx.camera.view.PreviewView android:id="@+id/preview"
+            android:layout_width="match_parent" android:layout_height="260dp" />
+        <ImageView android:id="@+id/imgThumb" android:layout_width="match_parent"
+            android:layout_height="260dp" android:scaleType="centerCrop"
+            android:visibility="gone" />
+        <Button android:id="@+id/btnCapture" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Tirar foto" />
+        <Button android:id="@+id/btnGallery"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Escolher da galeria" />
+        <TextView android:id="@+id/gpsStatus" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Localização: a obter..." />
+
+        <EditText android:id="@+id/etTitle" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Nome da bebida"
+            android:maxLength="100" android:inputType="textCapSentences" />
+        <Spinner android:id="@+id/spCategory" android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <EditText android:id="@+id/etIngredients" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Ingredientes"
+            android:inputType="textMultiLine" />
+        <EditText android:id="@+id/etSteps" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Passos de preparação"
+            android:inputType="textMultiLine" />
+        <EditText android:id="@+id/etDescription" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="Descrição (opcional)"
+            android:maxLength="500" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swAlcoholic"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Contém álcool" />
+
+        <Button android:id="@+id/btnPublish" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="Publicar" />
+        <ProgressBar android:id="@+id/progress" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_gravity="center"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>
