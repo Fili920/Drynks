@@ -25,7 +25,7 @@ public interface DrinksApi {
                                   @Query("page") int page);
 
     @GET("drinks/{id}")
-    Call<DrinkDetail> detail(@Path("id") long id);
+    Call<DrinkDetail> detail(@Path("id") long id, @Query("countView") boolean countView);
 
     @Multipart
     @POST("drinks")

@@ -1,5 +1,9 @@
 package com.example.drynks.drinks.ui;
 
+import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
+import static android.Manifest.permission.ACCESS_FINE_LOCATION;
+import static android.Manifest.permission.CAMERA;
+
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.pm.PackageManager;
@@ -78,8 +82,7 @@ public class PublishFragment extends Fragment {
         b.spCategory.setAdapter(new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_spinner_dropdown_item, CATEGORIES));
 
-        permissions.launch(new String[]{Manifest.permission.CAMERA,
-                Manifest.permission.ACCESS_FINE_LOCATION});
+        permissions.launch(new String[]{CAMERA, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION});
 
         b.btnCapture.setOnClickListener(x -> {
             if (photoFile == null) takePhoto(); else clearPhoto();
@@ -110,7 +113,7 @@ public class PublishFragment extends Fragment {
 
     // ---- camera ----
     private void startCameraIfAllowed() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+        if (ContextCompat.checkSelfPermission(requireContext(), CAMERA)
                 != PackageManager.PERMISSION_GRANTED) {
             b.btnCapture.setEnabled(false);
             toast("Precisas de permitir a câmara para publicar.");
@@ -175,21 +178,37 @@ public class PublishFragment extends Fragment {
                 });
     }
 
+    private boolean granted(String permission) {
+        return ContextCompat.checkSelfPermission(requireContext(), permission)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean hasLocation() {
+        return granted(ACCESS_FINE_LOCATION) || granted(ACCESS_COARSE_LOCATION);
+    }
+
+
 
     // ---- GPS ----
-    @SuppressLint("MissingPermission")
+    @SuppressLint("MissingPermission")   // hasLocation() checks it
     private void fetchLocation() {
-        if (ContextCompat.checkSelfPermission(requireContext(),
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasLocation()) {
             b.gpsStatus.setText("Localização: desativada");
             return;
         }
         fused.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null)
                 .addOnSuccessListener(loc -> {
-                    if (b == null || loc == null) return;
+                    if (b == null) return;
+                    if (loc == null) {                       // GPS off, indoors, no fix yet
+                        b.gpsStatus.setText("Localização: indisponível");
+                        return;
+                    }
                     lat = loc.getLatitude();
                     lng = loc.getLongitude();
                     b.gpsStatus.setText(String.format(Locale.US, "Localização: %.4f, %.4f", lat, lng));
+                })
+                .addOnFailureListener(e -> {
+                    if (b != null) b.gpsStatus.setText("Localização: indisponível");
                 });
     }
 

@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.drynks.drinks.api.ApiClient;
 import com.example.drynks.drinks.api.DrinksApi;
+import com.example.drynks.drinks.api.TokenStore;
 import com.example.drynks.drinks.model.DrinkSummary;
 
 import java.util.ArrayList;
@@ -33,10 +34,15 @@ public class FeedViewModel extends AndroidViewModel {
     private boolean hasMore = true;
     private Call<List<DrinkSummary>> current;
 
+    private long loadedFor;
     public FeedViewModel(@NonNull Application app) {
         super(app);
         api = ApiClient.drinks(app);
+        loadedFor = new TokenStore(app).userId();
         refresh();
+    }
+    public void refreshIfUserChanged(long current) {
+        if (current != loadedFor) { loadedFor = current; refresh(); }
     }
 
     public String getCategory() { return category; }

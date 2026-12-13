@@ -32,7 +32,7 @@ public class DetailViewModel extends AndroidViewModel {
     private void fetch(long id) {
         loading.setValue(true);
         error.setValue(null);
-        api.detail(id).enqueue(new Callback<DrinkDetail>() {
+        api.detail(id,true).enqueue(new Callback<DrinkDetail>() {
             @Override public void onResponse(Call<DrinkDetail> c, Response<DrinkDetail> r) {
                 loading.setValue(false);
                 if (r.isSuccessful() && r.body() != null) detail.setValue(r.body());
