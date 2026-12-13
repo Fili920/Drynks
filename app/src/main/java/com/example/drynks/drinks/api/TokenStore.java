@@ -14,7 +14,18 @@ public class TokenStore {
         sp = c.getApplicationContext().getSharedPreferences("auth", Context.MODE_PRIVATE);
     }
     public void save(String token) { sp.edit().putString("token", token).apply(); }
-    public String get()            { return sp.getString("token", null); }
+    public String get() {
+        String t = sp.getString("token", null);
+        if (t != null && isExpired(t)) { clear(); return null; }
+        return t;
+    }
+    private boolean isExpired(String t) {
+        try {
+            byte[] j = Base64.decode(t.split("\\.")[1], Base64.URL_SAFE);
+            long exp = new JSONObject(new String(j, StandardCharsets.UTF_8)).optLong("exp", 0);
+            return exp != 0 && exp * 1000 < System.currentTimeMillis();
+        } catch (Exception e) { return true; }
+    }
     public void clear()            { sp.edit().remove("token").apply(); }
 
     public long userId() {

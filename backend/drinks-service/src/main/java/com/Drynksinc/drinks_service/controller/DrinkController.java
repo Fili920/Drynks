@@ -66,6 +66,7 @@ public class DrinkController {
     }
 
     @GetMapping("/{id}")
+    @RequestParam(defaultValue = "true") boolean countView
     public DrinkDetail detail(@PathVariable Long id,
                               @RequestHeader(value = "Authorization", required = false) String auth) {
         Drink d = repo.findById(id).orElseThrow(() ->
@@ -75,7 +76,7 @@ public class DrinkController {
         boolean canSee = jwt.parse(auth).map(AuthUser::isAdult).orElse(false);
         if (d.isAlcoholic() && !canSee) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "A bebida não existe.");
 
-        repo.incrementViews(id);                 // only count views the user is allowed to make
+        if (countView) repo.incrementViews(id);                 // only count views the user is allowed to make
         return DrinkDetail.from(repo.findById(id).orElseThrow());
     }
 

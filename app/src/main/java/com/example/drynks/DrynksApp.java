@@ -1,4 +1,4 @@
-package com.example.drynks.drinks;
+package com.example.drynks;
 
 import android.app.Application;
 

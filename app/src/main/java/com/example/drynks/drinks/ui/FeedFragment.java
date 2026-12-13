@@ -21,7 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.drynks.R;
 import com.example.drynks.drinks.model.DrinkSummary;
 import com.example.drynks.drinks.viewmodel.FeedViewModel;
-import FragmentFeedBinding;
+import com.example.drynks.databinding.FragmentFeedBinding;
 
 import java.util.Arrays;
 import java.util.List;

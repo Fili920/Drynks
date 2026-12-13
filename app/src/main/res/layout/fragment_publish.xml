@@ -11,6 +11,10 @@
             android:visibility="gone" />
         <Button android:id="@+id/btnCapture" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:text="Tirar foto" />
+        <Button android:id="@+id/btnGallery"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Escolher da galeria" />
         <TextView android:id="@+id/gpsStatus" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="Localização: a obter..." />
 

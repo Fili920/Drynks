@@ -15,7 +15,7 @@ import com.example.drynks.drinks.api.ApiClient;
 import java.util.Objects;
 import java.util.Locale;
 
-import ItemDrinkBinding;
+import com.example.drynks.databinding.ItemDrinkBinding;
 
 import com.bumptech.glide.Glide;
 

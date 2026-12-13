@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.drynks.R;
+import com.example.drynks.databinding.FragmentUserDrinksBinding;
 import com.example.drynks.drinks.api.TokenStore;
 import com.example.drynks.drinks.model.DrinkSummary;
 import com.example.drynks.drinks.viewmodel.UserDrinksViewModel;
