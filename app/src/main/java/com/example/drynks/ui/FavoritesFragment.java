@@ -23,7 +23,8 @@ import java.util.List;
 
 public class FavoritesFragment extends Fragment {
     private InteractionsViewModel viewModel;
-    private final ListsAdapter adapter = new ListsAdapter();
+    private Long selectedListId;
+    private final ListsAdapter adapter = new ListsAdapter(list -> selectedListId = list.id);
 
     @Nullable
     @Override
@@ -37,6 +38,33 @@ public class FavoritesFragment extends Fragment {
         RecyclerView recyclerView = view.findViewById(R.id.lists);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerView.setAdapter(adapter);
+        EditText drinkId = view.findViewById(R.id.favorite_drink_id);
+
+        view.findViewById(R.id.add_favorite).setOnClickListener(v -> {
+            if (selectedListId == null) {
+                Snackbar.make(view, "Selecione uma lista", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                long id = Long.parseLong(drinkId.getText().toString().trim());
+                viewModel.addFavorite(selectedListId, id);
+            } catch (NumberFormatException e) {
+                Snackbar.make(view, "ID da bebida inválido", Snackbar.LENGTH_SHORT).show();
+            }
+        });
+
+        view.findViewById(R.id.remove_favorite).setOnClickListener(v -> {
+            if (selectedListId == null) {
+                Snackbar.make(view, "Selecione uma lista", Snackbar.LENGTH_SHORT).show();
+                return;
+            }
+            try {
+                long id = Long.parseLong(drinkId.getText().toString().trim());
+                viewModel.removeFavorite(selectedListId, id);
+            } catch (NumberFormatException e) {
+                Snackbar.make(view, "ID da bebida inválido", Snackbar.LENGTH_SHORT).show();
+            }
+        });
 
         view.findViewById(R.id.create_list).setOnClickListener(v -> {
             EditText input = new EditText(requireContext());
@@ -50,7 +78,19 @@ public class FavoritesFragment extends Fragment {
                     .show();
         });
 
-        viewModel.lists.observe(getViewLifecycleOwner(), adapter::submit);
+        viewModel.lists.observe(getViewLifecycleOwner(), lists -> {
+            adapter.submit(lists);
+            if (selectedListId != null && lists != null) {
+                boolean exists = false;
+                for (FavoriteListResponse list : lists) {
+                    if (selectedListId.equals(list.id)) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) selectedListId = null;
+            }
+        });
         viewModel.message.observe(getViewLifecycleOwner(), text ->
                 Snackbar.make(view, text, Snackbar.LENGTH_SHORT).show());
         viewModel.loadLists();
@@ -58,6 +98,12 @@ public class FavoritesFragment extends Fragment {
 
     private static class ListsAdapter extends RecyclerView.Adapter<ListsAdapter.ViewHolder> {
         private final List<FavoriteListResponse> items = new ArrayList<>();
+        private final java.util.function.Consumer<FavoriteListResponse> onSelected;
+
+        ListsAdapter(java.util.function.Consumer<FavoriteListResponse> onSelected) {
+            this.onSelected = onSelected;
+        }
+
         void submit(List<FavoriteListResponse> lists) {
             items.clear();
             if (lists != null) items.addAll(lists);
@@ -76,7 +122,19 @@ public class FavoritesFragment extends Fragment {
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
             FavoriteListResponse list = items.get(position);
-            holder.text.setText(list.name + "  ·  #" + list.id);
+            StringBuilder drinkIds = new StringBuilder();
+            if (list.drinkIds != null) {
+                for (Long drinkId : list.drinkIds) {
+                    if (drinkIds.length() > 0) drinkIds.append(", ");
+                    drinkIds.append(drinkId);
+                }
+            }
+            holder.text.setText(list.name + " · #" + list.id
+                    + "\nFavoritos: " + (drinkIds.length() == 0 ? "nenhuma bebida" : drinkIds));
+            holder.text.setOnClickListener(v -> {
+                onSelected.accept(list);
+                Snackbar.make(v, "Lista selecionada: " + list.name, Snackbar.LENGTH_SHORT).show();
+            });
         }
 
         @Override public int getItemCount() { return items.size(); }

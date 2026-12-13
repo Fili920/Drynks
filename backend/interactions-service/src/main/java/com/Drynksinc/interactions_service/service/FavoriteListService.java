@@ -10,6 +10,7 @@ import com.Drynksinc.interactions_service.repository.FavoriteListRepository;
 import com.Drynksinc.interactions_service.security.AuthUser;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -33,6 +34,7 @@ public class FavoriteListService {
                 .toList();
     }
 
+    @Transactional
     public FavoriteListResponse createList(FavoriteListRequest request, AuthUser user) {
         FavoriteList list = new FavoriteList();
         list.setUserId(user.id());
@@ -42,6 +44,7 @@ public class FavoriteListService {
         return toResponse(saved);
     }
 
+    @Transactional
     public void addItem(Long listId, AddItemRequest request, AuthUser user) {
         FavoriteList list = listRepository.findByIdAndUserId(listId, user.id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lista não encontrada"));
@@ -56,6 +59,7 @@ public class FavoriteListService {
         itemRepository.save(item);
     }
 
+    @Transactional
     public void removeItem(Long listId, Long drinkId, AuthUser user) {
         // Verifica se a lista pertence ao utilizador
         listRepository.findByIdAndUserId(listId, user.id())
@@ -65,6 +69,15 @@ public class FavoriteListService {
     }
 
     private FavoriteListResponse toResponse(FavoriteList list) {
-        return new FavoriteListResponse(list.getId(), list.getName(), list.getCreatedAt());
+        List<Long> drinkIds = itemRepository.findByListIdOrderByAddedAtDesc(list.getId())
+                .stream()
+                .map(FavoriteListItem::getDrinkId)
+                .toList();
+        return new FavoriteListResponse(
+                list.getId(),
+                list.getName(),
+                list.getCreatedAt(),
+                drinkIds
+        );
     }
 }

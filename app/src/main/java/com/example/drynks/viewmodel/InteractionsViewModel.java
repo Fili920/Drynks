@@ -107,6 +107,34 @@ public class InteractionsViewModel extends AndroidViewModel {
         });
     }
 
+    public void addFavorite(long listId, long drinkId) {
+        repository.addFavorite(listId, drinkId).enqueue(new Callback<Void>() {
+            @Override public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    message.setValue("Bebida adicionada aos favoritos");
+                    loadLists();
+                } else message.setValue("Não foi possível adicionar a bebida");
+            }
+            @Override public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                message.setValue("Erro de rede: " + t.getMessage());
+            }
+        });
+    }
+
+    public void removeFavorite(long listId, long drinkId) {
+        repository.removeFavorite(listId, drinkId).enqueue(new Callback<Void>() {
+            @Override public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    message.setValue("Bebida removida dos favoritos");
+                    loadLists();
+                } else message.setValue("Não foi possível remover a bebida");
+            }
+            @Override public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                message.setValue("Erro de rede: " + t.getMessage());
+            }
+        });
+    }
+
     public void loadInbox() {
         repository.inbox().enqueue(new Callback<List<ShareResponse>>() {
             @Override public void onResponse(@NonNull Call<List<ShareResponse>> call, @NonNull Response<List<ShareResponse>> response) {
