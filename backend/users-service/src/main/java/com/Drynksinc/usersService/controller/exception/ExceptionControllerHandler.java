@@ -1,14 +1,17 @@
 package com.Drynksinc.usersService.controller.exception;
 
 import com.Drynksinc.usersService.dto.ErrorResponse;
+import com.Drynksinc.usersService.exception.ConflictException;
 import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
+import org.apache.commons.lang3.concurrent.ConcurrentException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,8 +20,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ExceptionControllerHandler {
     private static final Logger logger = LoggerFactory.getLogger(ExceptionControllerHandler.class);
 
-    @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<ErrorResponse> handleUserAlreadyExistsException(UserAlreadyExistsException ex) {
+    @ExceptionHandler( {UserAlreadyExistsException.class, ConflictException.class})
+    public ResponseEntity<ErrorResponse> handleConflictException(Exception ex) {
         logger.error(ex.getMessage(), ex);
         ErrorResponse errorResponse = new ErrorResponse("409 Conflict", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
@@ -51,4 +54,17 @@ public class ExceptionControllerHandler {
         ErrorResponse errorResponse = new ErrorResponse("500 Internal Server Error", ex.getMessage());
         return ResponseEntity.internalServerError().body(errorResponse);
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException ex) {
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .findFirst()
+                .orElse("Dados inválidos.");
+        logger.error(message, ex);
+        ErrorResponse errorResponse = new ErrorResponse("400 Bad Request", message);
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+
 }

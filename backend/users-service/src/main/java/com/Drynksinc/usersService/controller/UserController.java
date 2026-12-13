@@ -2,8 +2,10 @@ package com.Drynksinc.usersService.controller;
 
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
 import com.Drynksinc.usersService.dto.UserProfileResponse;
+import com.Drynksinc.usersService.exception.ConflictException;
 import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.model.User;
+import com.Drynksinc.usersService.service.FollowService;
 import com.Drynksinc.usersService.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -20,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final FollowService followService;
 
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getMyProfile(@AuthenticationPrincipal Jwt jwt) {
@@ -52,6 +55,24 @@ public class UserController {
         return ResponseEntity.ok(toResponse(user));
 
     }
+
+    @PostMapping("/{id}/follow")
+    public ResponseEntity<Void> followUser(@AuthenticationPrincipal Jwt jwt,
+                                           @PathVariable Long userId) throws ConflictException, InvalidDataException {
+        Long currentUserId = jwt.getClaim("userId");
+        followService.follow(currentUserId, userId);
+        return ResponseEntity.noContent().build();
+
+    }
+
+    @DeleteMapping("/{id}/follow")
+    public ResponseEntity<Void> unfollowUser(@AuthenticationPrincipal Jwt jwt,
+                                             @PathVariable Long userId) throws ConflictException {
+        Long currentUserId = jwt.getClaim("userId");
+        followService.unfollow(currentUserId, userId);
+        return ResponseEntity.noContent().build();
+    }
+
 
     public UserProfileResponse toResponse(User user) {
         return new UserProfileResponse(
