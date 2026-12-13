@@ -1,5 +1,6 @@
 package com.Drynksinc.usersService.service;
 
+import com.Drynksinc.usersService.dto.UpdateProfileRequest;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.UserRepository;
@@ -45,6 +46,14 @@ public class UserService implements UserDetailsService {
     public User findByID(Long id) {
         return userRepository.findById(id).orElseThrow(
                 () -> new UsernameNotFoundException(String.format("Usuário com id '%s' não encontrado.", id)));
+
+    }
+
+
+    public User updateProfile(Long userId, UpdateProfileRequest request) {
+        User user = findByID(userId);
+        user.setDescription(request.description());
+        return userRepository.save(user);
 
     }
 

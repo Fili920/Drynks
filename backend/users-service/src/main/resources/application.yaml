@@ -10,7 +10,4 @@ spring:
       ddl-auto: update
 
 jwt:
-  public:
-    key: classpath:app.pub
-  private:
-    key: classpath:app.key
+  secret: a-tua-chave-secreta-com-pelo-menos-32-caracteres
