@@ -75,6 +75,7 @@ public class DetailFragment extends Fragment {
         interactionsVm.comments.observe(getViewLifecycleOwner(), comments ->
                 commentsAdapter.submit(comments));
         interactionsVm.message.observe(getViewLifecycleOwner(), message -> {
+            if ("Avaliação guardada".equals(message)) vm.refresh(drinkId);
             if (message == null) return;
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             if ("Comentário publicado".equals(message)) b.commentText.setText("");
