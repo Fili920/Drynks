@@ -2,29 +2,64 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/nav_graph" app:startDestination="@id/FeedFragment">
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/FeedFragment">
 
-    <fragment android:id="@+id/FeedFragment"
+    <fragment
+        android:id="@+id/FeedFragment"
         android:name="com.example.drynks.drinks.ui.FeedFragment"
-        android:label="Drynks" tools:layout="@layout/fragment_feed">
-        <action android:id="@+id/action_Feed_to_Detail" app:destination="@id/DetailFragment" />
+        android:label="Drynks"
+        tools:layout="@layout/fragment_feed">
+        <action
+            android:id="@+id/action_Feed_to_Detail"
+            app:destination="@id/DetailFragment" />
     </fragment>
 
-    <fragment android:id="@+id/DetailFragment"
+    <fragment
+        android:id="@+id/DetailFragment"
         android:name="com.example.drynks.drinks.ui.DetailFragment"
-        android:label="Bebida" tools:layout="@layout/fragment_detail">
-        <argument android:name="drinkId" app:argType="long" />
+        android:label="Bebida"
+        tools:layout="@layout/fragment_detail">
+        <argument
+            android:name="drinkId"
+            app:argType="long" />
     </fragment>
 
-    <fragment android:id="@+id/PublishFragment"
+    <fragment
+        android:id="@+id/PublishFragment"
         android:name="com.example.drynks.drinks.ui.PublishFragment"
-        android:label="Publicar" tools:layout="@layout/fragment_publish" />
+        android:label="Publicar"
+        tools:layout="@layout/fragment_publish" />
 
-    <action android:id="@+id/action_global_Detail" app:destination="@id/DetailFragment" />
+    <action
+        android:id="@+id/action_global_Detail"
+        app:destination="@id/DetailFragment" />
 
-    <fragment android:id="@+id/UserDrinksFragment"
+    <fragment
+        android:id="@+id/UserDrinksFragment"
         android:name="com.example.drynks.drinks.ui.UserDrinksFragment"
-        android:label="Bebidas" tools:layout="@layout/fragment_user_drinks">
-        <argument android:name="userId" app:argType="long" />
+        android:label="Bebidas"
+        tools:layout="@layout/fragment_user_drinks">
+        <argument
+            android:name="userId"
+            app:argType="long" />
     </fragment>
+
+    <fragment
+        android:id="@+id/favoritesFragment"
+        android:name="com.example.drynks.ui.FavoritesFragment"
+        android:label="Favoritos"
+        tools:layout="@layout/fragment_favorites" />
+
+    <fragment
+        android:id="@+id/inboxFragment"
+        android:name="com.example.drynks.ui.InboxFragment"
+        android:label="Partilhas"
+        tools:layout="@layout/fragment_inbox" />
+
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.example.drynks.ui.DashboardFragment"
+        android:label="Dashboard"
+        tools:layout="@layout/fragment_dashboard" />
 </navigation>

@@ -25,6 +25,11 @@ import com.example.drynks.databinding.ActivityMainBinding;
 
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AlertDialog;
+
+import com.example.drynks.network.AuthStore;
 
 public class MainActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> notifPermission =
@@ -52,6 +57,7 @@ public class MainActivity extends AppCompatActivity {
 
         appBarConfiguration = new AppBarConfiguration.Builder(navController.getGraph()).build();
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+        NavigationUI.setupWithNavController(binding.bottomNavigation, navController);
 
         binding.fab.setOnClickListener(v -> {
             if (new TokenStore(this).get() == null)
@@ -66,6 +72,21 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this,
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+    }
+
+    private void showTokenDialog() {
+        EditText input = new EditText(this);
+        input.setHint("JWT sem o prefixo Bearer");
+        input.setText(new AuthStore(this).getToken());
+        new AlertDialog.Builder(this)
+                .setTitle("Sessão")
+                .setView(input)
+                .setPositiveButton("Guardar", (dialog, which) ->
+                        new AuthStore(this).setToken(input.getText().toString()))
+                .setNeutralButton("Limpar", (dialog, which) ->
+                        new AuthStore(this).setToken(""))
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     @Override
@@ -83,7 +104,8 @@ public class MainActivity extends AppCompatActivity {
         int id = item.getItemId();
 
         //noinspection SimplifiableIfStatement
-        if (id == R.id.action_settings) {
+        if (id == R.id.action_token) {
+            showTokenDialog();
             return true;
         }
 
