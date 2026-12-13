@@ -2,15 +2,18 @@ package com.Drynksinc.usersService.controller;
 
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
 import com.Drynksinc.usersService.dto.UserProfileResponse;
+import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/users")
@@ -41,12 +44,22 @@ public class UserController {
         return ResponseEntity.ok(toResponse(userUpdated));
     }
 
+    @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<UserProfileResponse> updateProfilePicture(@AuthenticationPrincipal Jwt jwt,
+                                                                    @RequestParam("file") MultipartFile file) throws InvalidDataException {
+        Long userId = jwt.getClaim("userId");
+        User user = userService.updateProfilePicture(userId, file);
+        return ResponseEntity.ok(toResponse(user));
+
+    }
+
     public UserProfileResponse toResponse(User user) {
         return new UserProfileResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getBirthDate(),
-                user.getDescription()
+                user.getDescription(),
+                user.getProfilePictureUrl()
         );
     }
 

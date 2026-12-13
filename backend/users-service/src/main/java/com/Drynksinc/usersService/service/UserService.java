@@ -1,6 +1,7 @@
 package com.Drynksinc.usersService.service;
 
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
+import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.UserRepository;
@@ -10,8 +11,15 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -54,6 +62,41 @@ public class UserService implements UserDetailsService {
         User user = findByID(userId);
         user.setDescription(request.description());
         return userRepository.save(user);
+
+    }
+
+    public User updateProfilePicture(Long userId, MultipartFile file) throws InvalidDataException {
+
+        if (file.isEmpty()) {
+            throw new InvalidDataException("O ficheiro está vazio.");
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            throw new InvalidDataException("Apenas ficheiros de imagem são permitidos.");
+        }
+
+        User user = findByID(userId);
+
+        try {
+            Path uploadDir = Paths.get("uploads/avatars");
+            Files.createDirectories(uploadDir);
+
+            String originalName = file.getOriginalFilename();
+            String extension = (originalName != null && originalName.contains("."))
+                    ? originalName.substring(originalName.lastIndexOf("."))
+                    : ".jpg";
+
+            String filename = UUID.randomUUID() + extension;
+            Path filePath = uploadDir.resolve(filename);
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            user.setProfilePictureUrl("/uploads/avatars/" + filename);
+            return userRepository.save(user);
+        } catch (IOException e) {
+            throw new RuntimeException("Erro ao guardar a imagem de perfil.", e);
+        }
+
 
     }
 

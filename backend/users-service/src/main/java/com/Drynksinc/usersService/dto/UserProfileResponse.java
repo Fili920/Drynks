@@ -6,6 +6,7 @@ public record UserProfileResponse(
         Long id,
         String username,
         LocalDate birthDate,
-        String description
+        String description,
+        String profilePictureUrl
 ) {
 }
