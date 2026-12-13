@@ -1,6 +1,6 @@
 package com.Drynksinc.usersService.service;
 
-import com.Drynksinc.usersService.exception.UserException;
+import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.UserRepository;
 import lombok.AllArgsConstructor;
@@ -18,9 +18,9 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public User registerUser(User user) throws UserException {
+    public User registerUser(User user) throws UserAlreadyExistsException {
         if (userRepository.findByUsername(user.getUsername()).isPresent()) {
-            throw new UserException(String.format("Usuário '%s' já existe.", user.getUsername()));
+            throw new UserAlreadyExistsException(String.format("Usuário '%s' já existe.", user.getUsername()));
         }
         //Encripta a senha antes de guardar, garantindo a segurança já que nem o sistema sabe a senha real
         user.setPassword(passwordEncoder.encode(user.getPassword()));

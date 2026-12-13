@@ -35,3 +35,4 @@ build/
 ### Chaves ###
 src/main/resources/app.key
 src/main/resources/app.pub
+keypair.pem

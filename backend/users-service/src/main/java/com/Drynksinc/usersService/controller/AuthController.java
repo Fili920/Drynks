@@ -3,7 +3,7 @@ package com.Drynksinc.usersService.controller;
 import com.Drynksinc.usersService.dto.AuthResponse;
 import com.Drynksinc.usersService.dto.LoginRequest;
 import com.Drynksinc.usersService.dto.RegisterRequest;
-import com.Drynksinc.usersService.exception.UserException;
+import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.UserRepository;
 import com.Drynksinc.usersService.service.AuthenticationService;
@@ -11,9 +11,7 @@ import com.Drynksinc.usersService.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,7 +31,7 @@ public class AuthController {
     //Usei o RegisterRequest e o AuthRequest para evitar expor a senha
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> registerUser(
-            @Valid @RequestBody RegisterRequest request ) throws UserException, URISyntaxException {
+            @Valid @RequestBody RegisterRequest request ) throws UserAlreadyExistsException, URISyntaxException {
         User newUser = new User();
         newUser.setUsername(request.username());
         newUser.setPassword(request.password());
@@ -48,16 +46,17 @@ public class AuthController {
 
     //Uso o AuthResponse pelo mesmo motivo que em registerUser
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> loginUser(@RequestBody LoginRequest request) throws UserException, URISyntaxException {
+    public ResponseEntity<AuthResponse> loginUser(@RequestBody LoginRequest request) throws UsernameNotFoundException, URISyntaxException {
 
         User loginUser = new User();
         loginUser.setUsername(request.username());
         loginUser.setPassword(request.password());
 
         String token = authenticationService.authenticate(loginUser);
-        //Coloco o UserException?
         User fullUser = userRepository.findByUsername(request.username())
-                .orElseThrow();
+                .orElseThrow(
+                        () -> new UsernameNotFoundException(
+                                String.format("Usuário %s não foi encontrado", loginUser.getUsername())));
 
         return ResponseEntity.ok(new AuthResponse(token, fullUser.getId(), fullUser.getUsername()));
     }

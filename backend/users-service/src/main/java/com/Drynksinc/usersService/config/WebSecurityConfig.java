@@ -4,6 +4,8 @@ package com.Drynksinc.usersService.config;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,6 +24,7 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
@@ -34,6 +37,10 @@ public class WebSecurityConfig {
     private RSAPublicKey publicKey;
     @Value("${jwt.private.key}")
     private RSAPrivateKey privateKey;
+
+    @Autowired
+    @Qualifier("handlerExceptionResolver")
+    private HandlerExceptionResolver resolver;
 /*
     Gera o par de chaves (formato tradicional, só para uso intermediário)
     openssl genrsa -out keypair.pem 2048
@@ -43,31 +50,6 @@ public class WebSecurityConfig {
     openssl pkcs8 -topk8 -inform PEM -nocrypt -in keypair.pem -out app.key
 */
 
-    /*
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-            .authorizeHttpRequests(auth -> auth
-                    .requestMatchers("/auth/*").permitAll() //tudo que não precisa autenticação
-                    .anyRequest().authenticated() //qualquer outro path, precisa ser autenticado
-            )
-            .csrf(csrf -> csrf
-                    .ignoringRequestMatchers("/auth/*")
-                    //qualquer outro path não pode ser chamado de outro dominio
-            )
-            /*
-            .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-            // Para o H2 que roda seu console em um iframe
-             */
-    /*
-            .httpBasic(Customizer.withDefaults())
-            .oauth2ResourceServer(
-                    conf -> conf.jwt(Customizer.withDefaults())
-            );
-
-        return http.build();
-    }
-    */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -84,8 +66,11 @@ public class WebSecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .oauth2ResourceServer(
-                        conf -> conf.jwt(Customizer.withDefaults())
+                .oauth2ResourceServer(conf -> conf
+                        .jwt(Customizer.withDefaults())
+                        .authenticationEntryPoint((request, response, authException) ->
+                                resolver.resolveException(request, response, null, authException)
+                        )
                 );
 
         return http.build();
@@ -113,6 +98,8 @@ public class WebSecurityConfig {
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
+
+
 
 
 
