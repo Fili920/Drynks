@@ -15,6 +15,7 @@
             android:paddingHorizontal="12dp" app:singleLine="true"
             app:singleSelection="true" app:selectionRequired="true">
             <com.google.android.material.chip.Chip android:id="@+id/chipAll" style="@style/Widget.Material3.Chip.Filter" android:tag="ALL" android:checked="true" android:text="Todas" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <com.google.android.material.chip.Chip android:id="@+id/chipFollowing" style="@style/Widget.Material3.Chip.Filter" android:tag="FOLLOWING" android:text="Seguidos" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             <com.google.android.material.chip.Chip android:id="@+id/chipCocktail" style="@style/Widget.Material3.Chip.Filter" android:tag="COCKTAIL" android:text="Cocktails" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             <com.google.android.material.chip.Chip android:id="@+id/chipCoffee" style="@style/Widget.Material3.Chip.Filter" android:tag="COFFEE" android:text="Café" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             <com.google.android.material.chip.Chip android:id="@+id/chipTea" style="@style/Widget.Material3.Chip.Filter" android:tag="TEA" android:text="Chá" android:layout_width="wrap_content" android:layout_height="wrap_content" />

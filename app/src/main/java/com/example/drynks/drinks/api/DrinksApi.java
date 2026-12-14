@@ -42,4 +42,11 @@ public interface DrinksApi {
     Call<List<DrinkSummary>> byAuthor(@Query("authorIds") long authorId,
                                       @Query("sort") String sort,
                                       @Query("page") int page);
+
+    @GET("drinks")
+    Call<List<DrinkSummary>> followingFeed(@Query("authorIds") String authorIds,
+                                           @Query("search") String search,
+                                           @Query("sort") String sort,
+                                           @Query("page") int page);
+
 }

@@ -85,7 +85,9 @@ public class FeedFragment extends Fragment {
         b.chipGroup.setOnCheckedStateChangeListener((group, ids) -> {
             if (ids.isEmpty()) return;
             String tag = (String) group.findViewById(ids.get(0)).getTag();
-            vm.setCategory("ALL".equals(tag) ? null : tag);
+            if ("FOLLOWING".equals(tag))  vm.setFilter(null, true);
+            else if ("ALL".equals(tag))   vm.setFilter(null, false);
+            else                          vm.setFilter(tag, false);
         });
         b.spSort.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> p, View view, int pos, long id) {
@@ -118,7 +120,8 @@ public class FeedFragment extends Fragment {
     /** The ViewModel outlives the view, so after "back" the widgets must show its state again. */
     private void restoreUi() {
         b.searchView.setQuery(vm.getSearch() == null ? "" : vm.getSearch(), false);
-        String cat = vm.getCategory() == null ? "ALL" : vm.getCategory();
+        String cat = vm.isFollowingOnly() ? "FOLLOWING"
+                : (vm.getCategory() == null ? "ALL" : vm.getCategory());
         for (int i = 0; i < b.chipGroup.getChildCount(); i++) {
             View chip = b.chipGroup.getChildAt(i);
             if (cat.equals(chip.getTag())) b.chipGroup.check(chip.getId());
@@ -129,6 +132,9 @@ public class FeedFragment extends Fragment {
     private void updateEmpty() {
         List<DrinkSummary> l = vm.feed.getValue();
         boolean empty = l == null || l.isEmpty();
+        b.empty.setText(vm.isFollowingOnly()
+                ? "Ainda não segues ninguém,\nou ainda não publicaram bebidas."
+                : "Sem bebidas para mostrar.");
         b.empty.setVisibility(empty && !Boolean.TRUE.equals(vm.loading.getValue())
                 ? View.VISIBLE : View.GONE);
     }
@@ -141,6 +147,10 @@ public class FeedFragment extends Fragment {
 
     @Override public void onStart() {
         super.onStart();
-        vm.refreshIfUserChanged(new TokenStore(requireContext()).userId());
+        long me = new TokenStore(requireContext()).userId();
+        boolean loggedIn = me >= 0;
+        b.chipFollowing.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        if (!loggedIn && vm.isFollowingOnly()) b.chipGroup.check(R.id.chipAll);  // fires the listener
+        vm.refreshIfUserChanged(me);
     }
 }
