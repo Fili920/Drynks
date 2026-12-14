@@ -92,7 +92,7 @@ Todos os *endpoints*, **exceto o Registo e Login**, exigem o envio do token JWT 
 
 ### 2.3. Pesquisar Utilizadores
 * **URL:** `GET /users?search={termo_de_pesquisa}`
-* **Descrição:** `Procura utilizadores cujo username contenha o termo pesquisado.`
+* **Descrição:** `Procura utilizadores cujo username contenha o termo pesquisado (máximo de 50 resultados).`
 * **Exemplo:** `GET /users?search=joao`
 #### Respostas
 * **200 OK:** `Sucesso.`
@@ -102,14 +102,12 @@ Todos os *endpoints*, **exceto o Registo e Login**, exigem o envio do token JWT 
         {
           "id": 1,
           "username": "joao_silva",
-          "profilePictureUrl": "/images/profiles/user_1_avatar.jpg",
-          "description": "Explorador de novos sabores..."
+          "avatarUrl": "/images/profiles/user_1_avatar.jpg"
         },
         {
           "id": 5,
           "username": "joao_pedro22",
-          "profilePictureUrl": null,
-          "description": "Fã de batidos."
+          "avatarUrl": null
         }
         ]
 
@@ -146,37 +144,37 @@ Todos os *endpoints*, **exceto o Registo e Login**, exigem o envio do token JWT 
 * **204 No Content:** `Removido com sucesso.`
 
 ### 3.3. Ver Seguidores (Quem segue este utilizador) 
-* **URL:** `GET /users/{id}/followers`
+* **URL:** `GET /users/{id}/followers?page=0&size=20` (resposta paginada)
 * **Descrição:** `Lista de utilizadores que seguem a pessoa com o {id}.`
 #### Respostas
 * **200 OK:** `Sucesso.`
 * *  **Corpo da Resposta (JSON):**
   ```json
-  [
+  { "last": true, "content": [
   {
     "id": 2,
     "username": "maria_drinks"m
-    "profilePictureUrl": "/images/profiles/user_7_avatar.jpg"
+    "avatarUrl": "/images/profiles/user_7_avatar.jpg"
   },
   {
     "id": 8,
     "username": "carlos_barman",
-    "profilePictureUrl": null
+    "avatarUrl": null
   }
-  ]
+  ] }
 ### 3.4. Ver Quem Este Utilizador Segue (A seguir)
-* **URL:** `GET /users/{id}/following`
+* **URL:** `GET /users/{id}/following?page=0&size=20` (resposta paginada)
 * **Descrição:** `Lista de utilizadores que a pessoa com o {id} segue.`
 #### Respostas
 * **200 OK:** `Sucesso.`
 * *  **Corpo da Resposta (JSON):**
   ```json
-  [
+  { "last": true, "content": [
   {
     "id": 9,
     "username": "cocktails_world",
-    "profilePictureUrl": "/images/profiles/user_9_avatar.jpg"
+    "avatarUrl": "/images/profiles/user_9_avatar.jpg"
   }
-  ]
+  ] }
 
 

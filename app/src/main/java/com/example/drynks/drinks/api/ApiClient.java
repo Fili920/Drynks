@@ -36,7 +36,8 @@ public class ApiClient {
                     .addInterceptor(chain -> {
                         Request req = chain.request();
                         String t = tokens.get();
-                        if (t != null)
+                        // /auth/** não leva token: um token antigo faria o servidor recusar o login
+                        if (t != null && !req.url().encodedPath().startsWith("/auth/"))
                             req = req.newBuilder().header("Authorization", "Bearer " + t).build();
                         return chain.proceed(req);
                     })

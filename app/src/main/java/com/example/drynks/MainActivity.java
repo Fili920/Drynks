@@ -99,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
         NavController navController = navHost.getNavController();
 
         appBarConfiguration = new AppBarConfiguration.Builder(R.id.FeedFragment, R.id.favoritesFragment,
-                R.id.inboxFragment, R.id.dashboardFragment).build();
+                R.id.inboxFragment, R.id.dashboardFragment, R.id.profileFragment).build();
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
         NavigationUI.setupWithNavController(binding.bottomNavigation, navController);
 

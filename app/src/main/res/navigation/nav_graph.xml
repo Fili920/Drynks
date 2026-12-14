@@ -62,4 +62,71 @@
         android:name="com.example.drynks.ui.DashboardFragment"
         android:label="Dashboard"
         tools:layout="@layout/fragment_dashboard" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.drynks.users.ui.ProfileFragment"
+        android:label="Perfil"
+        tools:layout="@layout/fragment_profile" />
+
+    <fragment
+        android:id="@+id/userProfileFragment"
+        android:name="com.example.drynks.users.ui.ProfileFragment"
+        android:label="Utilizador"
+        tools:layout="@layout/fragment_profile">
+        <argument
+            android:name="userId"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/LoginFragment"
+        android:name="com.example.drynks.users.ui.LoginFragment"
+        android:label="Iniciar sessão"
+        tools:layout="@layout/fragment_login" />
+
+    <fragment
+        android:id="@+id/RegisterFragment"
+        android:name="com.example.drynks.users.ui.RegisterFragment"
+        android:label="Criar conta"
+        tools:layout="@layout/fragment_register" />
+
+    <fragment
+        android:id="@+id/userSearchFragment"
+        android:name="com.example.drynks.users.ui.UserListFragment"
+        android:label="Pesquisar utilizadores"
+        tools:layout="@layout/fragment_user_list">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="search" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/followersFragment"
+        android:name="com.example.drynks.users.ui.UserListFragment"
+        android:label="Seguidores"
+        tools:layout="@layout/fragment_user_list">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="followers" />
+        <argument
+            android:name="userId"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/followingFragment"
+        android:name="com.example.drynks.users.ui.UserListFragment"
+        android:label="A seguir"
+        tools:layout="@layout/fragment_user_list">
+        <argument
+            android:name="mode"
+            app:argType="string"
+            android:defaultValue="following" />
+        <argument
+            android:name="userId"
+            app:argType="long" />
+    </fragment>
 </navigation>

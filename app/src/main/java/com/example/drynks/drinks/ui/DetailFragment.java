@@ -13,10 +13,12 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.drynks.R;
 import com.example.drynks.drinks.api.ApiClient;
 import com.example.drynks.drinks.model.DrinkDetail;
 import com.example.drynks.drinks.viewmodel.Categories;
@@ -130,6 +132,11 @@ public class DetailFragment extends Fragment {
         b.content.setVisibility(View.VISIBLE);
         Glide.with(this).load(ApiClient.HOST + d.imageUrl).centerCrop().into(b.img);
         b.title.setText(d.title);
+        b.meta.setOnClickListener(x -> {                       // abre o perfil do autor
+            Bundle args = new Bundle();
+            args.putLong("userId", d.authorId);
+            NavHostFragment.findNavController(this).navigate(R.id.userProfileFragment, args);
+        });
         b.meta.setText("por @" + d.authorUsername + " · " + Categories.label(d.category)
                 + (d.alcoholic ? " · +18" : ""));
         String rating = d.ratingCount == 0 ? "Sem avaliações"

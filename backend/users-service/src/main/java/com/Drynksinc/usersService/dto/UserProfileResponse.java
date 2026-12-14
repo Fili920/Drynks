@@ -1,5 +1,6 @@
 package com.Drynksinc.usersService.dto;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 public record UserProfileResponse(
@@ -8,6 +9,7 @@ public record UserProfileResponse(
         LocalDate birthDate,
         String description,
         String profilePictureUrl,
+        Instant createdAt,
         long followersCount,
         long followingCount,
         boolean isFollowing
