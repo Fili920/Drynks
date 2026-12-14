@@ -29,12 +29,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import android.text.InputFilter;
+import android.widget.EditText;
+import androidx.appcompat.app.AlertDialog;
+import com.example.drynks.drinks.api.TokenStore;
+import com.example.drynks.drinks.model.UserSummary;
+import com.example.drynks.drinks.viewmodel.ShareViewModel;
+import com.example.drynks.model.FavoriteListResponse;
+
 public class DetailFragment extends Fragment {
     private FragmentDetailBinding b;
     private DetailViewModel vm;
     private InteractionsViewModel interactionsVm;
     private final CommentsAdapter commentsAdapter = new CommentsAdapter();
     private long drinkId;
+
+    private ShareViewModel shareVm;
+    private boolean pendingSave, pendingShare;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inf, ViewGroup c, Bundle s) {
@@ -80,6 +91,35 @@ public class DetailFragment extends Fragment {
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
             if ("Comentário publicado".equals(message)) b.commentText.setText("");
             interactionsVm.message.setValue(null);
+        });
+
+        shareVm = new ViewModelProvider(this).get(ShareViewModel.class);
+
+        b.btnSave.setOnClickListener(x -> {
+            if (!loggedIn()) return;
+            pendingSave = true;                 // "show the dialog when the lists arrive"
+            interactionsVm.loadLists();
+        });
+        b.btnShare.setOnClickListener(x -> {
+            if (!loggedIn()) return;
+            pendingShare = true;
+            shareVm.loadFollowing();
+        });
+
+        interactionsVm.lists.observe(getViewLifecycleOwner(), lists -> {
+            if (!pendingSave || lists == null) return;
+            pendingSave = false;
+            showListPicker(lists);
+        });
+        shareVm.following.observe(getViewLifecycleOwner(), people -> {
+            if (!pendingShare || people == null) return;
+            pendingShare = false;
+            showSharePicker(people);
+        });
+        shareVm.message.observe(getViewLifecycleOwner(), msg -> {
+            if (msg == null) return;
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+            shareVm.message.setValue(null);     // consume it, like your other messages
         });
 
         vm.load(drinkId);
@@ -156,5 +196,80 @@ public class DetailFragment extends Fragment {
                 text = itemView;
             }
         }
+    }
+
+    private boolean loggedIn() {
+        if (new TokenStore(requireContext()).get() != null) return true;
+        Toast.makeText(requireContext(), "Inicia sessão primeiro.", Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    // ---- Guardar numa lista ----
+    private void showListPicker(List<FavoriteListResponse> lists) {
+        List<String> names = new ArrayList<>();
+        for (FavoriteListResponse l : lists) {
+            boolean has = l.drinkIds != null && l.drinkIds.contains(drinkId);
+            names.add(l.name + (has ? "  ✓" : ""));
+        }
+        names.add("+ Nova lista…");
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Guardar numa lista")
+                .setItems(names.toArray(new String[0]), (d, which) -> {
+                    if (which == lists.size()) { askNewListName(); return; }
+                    FavoriteListResponse l = lists.get(which);
+                    boolean has = l.drinkIds != null && l.drinkIds.contains(drinkId);
+                    if (has) interactionsVm.removeFavorite(l.id, drinkId);   // tap again = remove
+                    else     interactionsVm.addFavorite(l.id, drinkId);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void askNewListName() {
+        EditText input = new EditText(requireContext());
+        input.setHint("Nome da lista");
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Nova lista")
+                .setView(input)
+                .setPositiveButton("Criar", (d, w) -> {
+                    String name = input.getText().toString().trim();
+                    if (name.isEmpty()) return;
+                    pendingSave = true;            // reopen the picker once the new list is loaded
+                    interactionsVm.createList(name);
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    // ---- Partilhar ----
+    private void showSharePicker(List<UserSummary> people) {
+        if (people.isEmpty()) {
+            Toast.makeText(requireContext(),
+                    "Ainda não segues ninguém. Segue alguém para lhe partilhares bebidas.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] names = new String[people.size()];
+        for (int i = 0; i < names.length; i++) names[i] = "@" + people.get(i).username;
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Partilhar com…")
+                .setItems(names, (d, which) -> askShareMessage(people.get(which)))
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void askShareMessage(UserSummary to) {
+        EditText input = new EditText(requireContext());
+        input.setHint("Mensagem (opcional)");
+        input.setFilters(new InputFilter[]{ new InputFilter.LengthFilter(300) });  // server limit
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Enviar a @" + to.username)
+                .setView(input)
+                .setPositiveButton("Enviar", (d, w) ->
+                        shareVm.share(to, drinkId, input.getText().toString().trim()))
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 }

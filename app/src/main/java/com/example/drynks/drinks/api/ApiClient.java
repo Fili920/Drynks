@@ -17,6 +17,14 @@ public class ApiClient {
     private static DrinksApi drinks;
     private static UsersApi users;
 
+    public static final String INTERACTIONS_HOST = "http://10.0.2.2:8083";
+    private static ShareApi shares;
+
+    public static synchronized ShareApi shares(Context ctx) {
+        if (shares == null) shares = retrofit(ctx, INTERACTIONS_HOST).create(ShareApi.class);
+        return shares;
+    }
+
     private static OkHttpClient http(Context ctx) {
         if (http == null) {
             TokenStore tokens = new TokenStore(ctx);

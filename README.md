@@ -27,3 +27,10 @@ docker compose up --build
 ```
 
 The backend services are available on ports `8081` (users), `8082` (drinks), and `8083` (interactions). Leave Docker Compose running while using the app. Stop the services with `Ctrl+C` or run `docker compose down` in another terminal.
+
+
+## Test the endpoint
+
+You can use swagger to test the endpoint as long as the backend is running 
+
+http://localhost:8081/swagger-ui/index.html
