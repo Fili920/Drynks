@@ -40,6 +40,7 @@
         android:layout_gravity="end|bottom"
         android:layout_margin="16dp"
         android:layout_marginBottom="144dp"
+        android:translationY="-100dp"
         android:contentDescription="@string/publish_drink"
         android:src="@android:drawable/ic_input_add" />
 
