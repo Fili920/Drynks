@@ -1,5 +1,9 @@
 # Drynks
 
+## Report
+
+See [REPORT.md](REPORT.md) for the application purpose, features, system architecture, MVVM diagrams, database models, mobile constraints, failure handling, and critical discussion.
+
 ## Run the Android app
 
 1. Open this project in Android Studio and let Gradle sync finish.
