@@ -79,7 +79,7 @@ class UserServiceTest {
         when(userRepository.findTop50ByUsernameContainingIgnoreCase("joao"))
                 .thenReturn(List.of(user));
 
-        // Passa espaços nas pontas para validar também o .trim()
+
         List<UserSummaryResponse> result = userService.searchUsers("  joao  ");
 
         assertEquals(1, result.size());
