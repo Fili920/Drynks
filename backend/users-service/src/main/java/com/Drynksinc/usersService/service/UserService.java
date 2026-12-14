@@ -78,6 +78,7 @@ public class UserService implements UserDetailsService {
         return new UserProfileResponse(
                 user.getId(),
                 user.getUsername(),
+                user.getBirthDate(),
                 user.getDescription(),
                 user.getProfilePictureUrl(),
                 followersCount,
