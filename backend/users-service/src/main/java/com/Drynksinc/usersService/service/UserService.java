@@ -2,8 +2,10 @@ package com.Drynksinc.usersService.service;
 
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
 import com.Drynksinc.usersService.dto.UserProfileResponse;
+import com.Drynksinc.usersService.dto.UserSummaryResponse;
 import com.Drynksinc.usersService.exception.InvalidDataException;
 import com.Drynksinc.usersService.exception.UserAlreadyExistsException;
+import com.Drynksinc.usersService.exception.UserNotFoundException;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.FollowRepository;
 import com.Drynksinc.usersService.repository.UserRepository;
@@ -20,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -56,8 +59,22 @@ public class UserService implements UserDetailsService {
 
     public User findByID(Long id) {
         return userRepository.findById(id).orElseThrow(
-                () -> new UsernameNotFoundException(String.format("Usuário com id '%s' não encontrado.", id)));
+                () -> new UserNotFoundException(String.format("Usuário com id '%s' não encontrado.", id)));
 
+    }
+
+    public List<UserSummaryResponse> searchUsers(String query) {
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+        return userRepository.findTop50ByUsernameContainingIgnoreCase(query.trim())
+                .stream()
+                .map(user -> new UserSummaryResponse(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getProfilePictureUrl()
+                ))
+                .toList();
     }
 
     public Boolean existsByID(long id){
@@ -78,12 +95,23 @@ public class UserService implements UserDetailsService {
         return new UserProfileResponse(
                 user.getId(),
                 user.getUsername(),
+                user.getBirthDate(),
                 user.getDescription(),
                 user.getProfilePictureUrl(),
+                user.getCreatedAt(),
                 followersCount,
                 followingCount,
                 isFollowing
         );
+    }
+
+    /** Utilizadores cujo username contém o termo (sem distinguir maiúsculas), no máximo 50. */
+    public List<UserSummaryResponse> search(String term) {
+        if (term == null || term.isBlank()) return List.of();
+        return userRepository.findTop50ByUsernameContainingIgnoreCaseOrderByUsernameAsc(term.trim())
+                .stream()
+                .map(u -> new UserSummaryResponse(u.getId(), u.getUsername(), u.getProfilePictureUrl()))
+                .toList();
     }
 
     public User updateProfile(Long userId, UpdateProfileRequest request) {

@@ -1,5 +1,6 @@
 package com.Drynksinc.usersService.controller;
 
+import com.Drynksinc.usersService.dto.AvatarUpdateResponse;
 import com.Drynksinc.usersService.dto.UpdateProfileRequest;
 import com.Drynksinc.usersService.dto.UserProfileResponse;
 import com.Drynksinc.usersService.dto.UserSummaryResponse;
@@ -12,6 +13,7 @@ import com.Drynksinc.usersService.service.UserService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -22,6 +24,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/users")
 @AllArgsConstructor
@@ -29,6 +33,13 @@ public class UserController {
     private final UserService userService;
     private final FollowService followService;
 
+
+    @GetMapping
+    public ResponseEntity<List<UserSummaryResponse>> searchUsers(
+            @RequestParam(name = "search", required = false, defaultValue = "") String search
+    ) {
+        return ResponseEntity.ok(userService.searchUsers(search));
+    }
 
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getMyProfile(@AuthenticationPrincipal Jwt jwt) {
@@ -54,11 +65,11 @@ public class UserController {
     }
 
     @PostMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<UserProfileResponse> updateProfilePicture(@AuthenticationPrincipal Jwt jwt,
-                                                                    @RequestParam("file") MultipartFile file) throws InvalidDataException {
+    public ResponseEntity<AvatarUpdateResponse> updateProfilePicture(@AuthenticationPrincipal Jwt jwt,
+                                                                     @RequestParam("file") MultipartFile file) throws InvalidDataException {
         Long userId = jwt.getClaim("userId");
         User user = userService.updateProfilePicture(userId, file);
-        return ResponseEntity.ok(toResponse(user));
+        return ResponseEntity.ok(new AvatarUpdateResponse("Foto de perfil atualizada com sucesso.", user.getProfilePictureUrl()));
 
     }
 
@@ -78,11 +89,10 @@ public class UserController {
         followService.unfollow(currentUserId, userId);
         return ResponseEntity.noContent().build();
     }
-
     @GetMapping("/{userId}/followers")
     public ResponseEntity<Page<UserSummaryResponse>> getFollowers(
             @PathVariable Long userId,
-            @PageableDefault(size = 20) Pageable pageable
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) throws UserNotFoundException {
         return ResponseEntity.ok(followService.getFollowers(userId, pageable));
     }
@@ -90,10 +100,11 @@ public class UserController {
     @GetMapping("/{userId}/following")
     public ResponseEntity<Page<UserSummaryResponse>> getFollowing(
             @PathVariable Long userId,
-            @PageableDefault(size = 20) Pageable pageable
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable
     ) throws UserNotFoundException {
         return ResponseEntity.ok(followService.getFollowing(userId, pageable));
     }
+
 
     public UserProfileResponse toResponse(User user) {
         return toResponse(user, 0L, 0L, false);
@@ -106,6 +117,7 @@ public class UserController {
                 user.getBirthDate(),
                 user.getDescription(),
                 user.getProfilePictureUrl(),
+                user.getCreatedAt(),
                 followersCount,
                 followingCount,
                 isFollowing

@@ -12,4 +12,7 @@
     <item
         android:id="@+id/dashboardFragment"
         android:title="Stats" />
+    <item
+        android:id="@+id/profileFragment"
+        android:title="Perfil" />
 </menu>

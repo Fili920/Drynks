@@ -2,7 +2,9 @@ package com.Drynksinc.usersService.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDate;
 
 @Getter
@@ -23,6 +25,9 @@ public class User {
     private LocalDate birthDate;
     private String description;
     private String profilePictureUrl;
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private Instant createdAt;
 
 
 

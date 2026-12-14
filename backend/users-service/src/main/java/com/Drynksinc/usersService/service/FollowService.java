@@ -8,11 +8,13 @@ import com.Drynksinc.usersService.model.Follow;
 import com.Drynksinc.usersService.model.User;
 import com.Drynksinc.usersService.repository.FollowRepository;
 import com.Drynksinc.usersService.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class FollowService {
 
     private FollowRepository followRepository;
