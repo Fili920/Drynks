@@ -38,4 +38,13 @@ public class TokenStore {
             return -1;
         }
     }
+
+    public boolean isAdult() {
+        String t = get();
+        if (t == null) return false;
+        try {
+            byte[] j = Base64.decode(t.split("\\.")[1], Base64.URL_SAFE);
+            return new JSONObject(new String(j, StandardCharsets.UTF_8)).optBoolean("isAdult", false);
+        } catch (Exception e) { return false; }
+    }
 }

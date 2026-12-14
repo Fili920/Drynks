@@ -21,8 +21,11 @@ public class DrinkSpecs {
                         .replace("\\", "\\\\")
                         .replace("%", "\\%")
                         .replace("_", "\\_");
-                conditions.add(cb.like(cb.lower(root.get("title")),
-                        "%" + escapedSearch + "%", '\\'));
+                String pattern = "%" + escapedSearch + "%";
+                conditions.add(cb.or(
+                        cb.like(cb.lower(root.get("title")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("authorUsername")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("ingredients")), pattern, '\\')));
             }
             if (authorIds != null && !authorIds.isEmpty())
                 conditions.add(root.get("authorId").in(authorIds));

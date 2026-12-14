@@ -17,6 +17,7 @@ import com.example.drynks.drinks.api.ApiClient;
 import com.example.drynks.drinks.api.TokenStore;
 import com.example.drynks.drinks.model.DrinkSummary;
 import com.example.drynks.drinks.model.UserSummary;
+import com.example.drynks.drinks.model.UserPage;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -61,11 +62,11 @@ public class NewDrinksWorker extends Worker {
             // 1) whom do I follow? (users-service). Fall back to the last known list if it's down.
             String ids = state.following(me);
             try {
-                Response<List<UserSummary>> fr = ApiClient.users(ctx).following(me).execute();
-                if (fr.code() == 401) return Result.success();   // token expired: wait for next login
-                if (fr.isSuccessful() && fr.body() != null) {
+                Response<UserPage> fr = ApiClient.users(ctx).following(me, 100).execute();
+                if (fr.code() == 401) return Result.success();
+                if (fr.isSuccessful() && fr.body() != null && fr.body().content != null) {
                     List<Long> list = new ArrayList<>();
-                    for (UserSummary u : fr.body()) list.add(u.id);
+                    for (UserSummary u : fr.body().content) list.add(u.id);
                     ids = TextUtils.join(",", list);
                     state.setFollowing(me, ids);
                 }

@@ -1,14 +1,16 @@
 package com.example.drynks.drinks.api;
 
-import com.example.drynks.drinks.model.UserSummary;
+
+import com.example.drynks.drinks.model.UserPage;
 
 import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Path;
+import retrofit2.http.Query;
 
 public interface UsersApi {
     @GET("users/{userId}/following")
-    Call<List<UserSummary>> following(@Path("userId") long userId);
+    Call<UserPage> following(@Path("userId") long userId, @Query("size") int size);
 }

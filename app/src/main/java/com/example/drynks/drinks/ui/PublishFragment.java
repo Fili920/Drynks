@@ -33,6 +33,8 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
+import com.example.drynks.drinks.api.TokenStore;
+import com.example.drynks.drinks.viewmodel.Categories;
 import com.example.drynks.drinks.viewmodel.DrinksViewModel;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
@@ -75,12 +77,15 @@ public class PublishFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View v, Bundle s) {
+        if (!new TokenStore(requireContext()).isAdult()) b.swAlcoholic.setEnabled(false);
         super.onViewCreated(v, s);
         vm = new ViewModelProvider(this).get(DrinksViewModel.class);
         fused = LocationServices.getFusedLocationProviderClient(requireContext());
 
+        String[] labels = new String[CATEGORIES.length];
+        for (int i = 0; i < labels.length; i++) labels[i] = Categories.label(CATEGORIES[i]);
         b.spCategory.setAdapter(new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_dropdown_item, CATEGORIES));
+                android.R.layout.simple_spinner_dropdown_item, labels));
 
         permissions.launch(new String[]{CAMERA, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION});
 
@@ -103,6 +108,7 @@ public class PublishFragment extends Fragment {
             vm.error.setValue(null);
         });
         vm.published.observe(getViewLifecycleOwner(), d -> {
+            if (photoFile != null) photoFile.delete();
             Toast.makeText(requireContext(), "Bebida publicada!", Toast.LENGTH_SHORT).show();
             NavController nav = NavHostFragment.findNavController(this);
             NavBackStackEntry prev = nav.getPreviousBackStackEntry();
@@ -221,7 +227,7 @@ public class PublishFragment extends Fragment {
         if (title.isEmpty() || ingredients.isEmpty() || steps.isEmpty()) {
             toast("Preenche nome, ingredientes e passos."); return;
         }
-        vm.publish(photoFile, title, (String) b.spCategory.getSelectedItem(),
+        vm.publish(photoFile, title, CATEGORIES[b.spCategory.getSelectedItemPosition()],
                 ingredients, steps, b.swAlcoholic.isChecked(),
                 b.etDescription.getText().toString().trim(), lat, lng);
     }
